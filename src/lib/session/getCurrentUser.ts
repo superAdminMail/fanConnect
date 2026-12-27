@@ -1,0 +1,39 @@
+import prisma from "../prisma";
+import { getCurrentSessionUser } from "./getCurrentSessionUser";
+import { cache } from "react";
+import { normalizeUser } from "./normalizeUser";
+
+export const getCurrentUser = cache(async () => {
+  const sessionUser = await getCurrentSessionUser();
+
+  if (!sessionUser?.id) return null;
+
+  const user = await prisma.user.findUnique({
+    where: { id: sessionUser.id },
+    select: {
+      role: true,
+      emailVerified: true,
+
+      profileAvatarFileAsset: {
+        select: {
+          storageKey: true,
+          url: true,
+        },
+      },
+    },
+  });
+
+  if (!user) return null;
+
+  return normalizeUser({
+    id: sessionUser.id,
+    email: sessionUser.email,
+    name: sessionUser.name,
+    image: sessionUser.image,
+
+    role: user.role,
+    emailVerified: user.emailVerified,
+    profileAvatarFileAsset: user.profileAvatarFileAsset,
+  });
+});
+

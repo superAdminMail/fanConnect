@@ -1,0 +1,948 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==========================================
+// AUTHENTICATION & ADMINISTRATION
+// ==========================================
+
+model User {
+  id            String   @id
+  name          String
+  email         String
+  emailVerified Boolean  @default(false)
+  image         String?
+  role          UserRole @default(USER)
+
+  profileAvatarFileAssetId String?    @unique
+  profileAvatarFileAsset   FileAsset? @relation("UserProfileAvatar", fields: [profileAvatarFileAssetId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions Session[]
+  accounts Account[]
+
+  createdCampaigns    Campaign[]                @relation("CampaignCreator")
+  reviewedSubmissions CampaignSubmission[]      @relation("SubmissionReviewer")
+  statusChanges       SubmissionStatusHistory[] @relation("StatusChangedBy")
+  activityLogs        ActivityLog[]
+  uploadedFiles       FileAsset[]               @relation("FileUploader")
+  managedStages       SubmissionStage[]         @relation("StageManager")
+  stageActivities     StageActivity[]
+
+  createdInstructions SubmissionInstruction[] @relation("InstructionCreator")
+  updatedInstructions SubmissionInstruction[] @relation("InstructionUpdater")
+
+  deliveryUpdates DeliveryUpdate[] @relation("DeliveryUpdateAuthor")
+
+  assignedPrizes SubmissionPrize[] @relation("PrizeAssigner")
+
+  reviewedSupportPayments CampaignSupportPayment[] @relation("SupportPaymentReviewer")
+
+  @@unique([email])
+  @@index([role])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ==========================================
+// SITE CONFIGURATION
+// ==========================================
+
+model SiteConfiguration {
+  id              String  @id @default("default")
+  siteName        String
+  supportEmail    String?
+  supportPhone    String?
+  siteDescription String?
+
+  siteLogoFileAssetId String?    @unique
+  siteLogoFileAsset   FileAsset? @relation("SiteConfigurationLogo", fields: [siteLogoFileAssetId], references: [id], onDelete: SetNull)
+
+  socialTitle       String?
+  socialDescription String?
+  twitterHandle     String?
+  twitterCard       String? @default("summary_large_image")
+
+  seoTitle       String?
+  seoDescription String?
+  locale         String? @default("en_US")
+
+  defaultOgImageFileAssetId String?
+  defaultOgImageFileAsset   FileAsset? @relation("SiteConfigurationDefaultOgImage", fields: [defaultOgImageFileAssetId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([defaultOgImageFileAssetId])
+  @@map("site_configuration")
+}
+
+// ==========================================
+// FILE ASSETS & MEDIA MANAGEMENT
+// ==========================================
+
+model FileAsset {
+  id           String @id @default(cuid())
+  fileName     String
+  originalName String
+  mimeType     String
+  size         Int
+
+  storageKey String  @unique
+  url        String?
+  provider   String
+
+  uploadedById String?
+  uploadedBy   User?   @relation("FileUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  siteLogoConfiguration        SiteConfiguration?  @relation("SiteConfigurationLogo")
+  defaultOgImageConfigurations SiteConfiguration[] @relation("SiteConfigurationDefaultOgImage")
+
+  campaignOgImages Campaign[] @relation("CampaignOgImage")
+
+  submissionFiles SubmissionFile[]
+
+  campaignCoverImages Campaign[] @relation("CampaignCoverImage")
+
+  submissionPrizeImages SubmissionPrize[] @relation("SubmissionPrizeImage")
+
+  supportPaymentProofs CampaignSupportPayment[] @relation("SupportPaymentProof")
+  cryptoWalletQrCodes  CampaignCryptoWallet[]   @relation("CryptoWalletQrCode")
+
+  campaignImages CampaignImage[]
+
+  profileAvatarUser User? @relation("UserProfileAvatar")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([uploadedById])
+  @@index([mimeType])
+  @@map("file_asset")
+}
+
+// ==========================================
+// CAMPAIGN MANAGEMENT & DONATION METHOD
+// ==========================================
+
+model Campaign {
+  id          String         @id @default(cuid())
+  title       String
+  description String?
+  type        CampaignType   @default(GIVEAWAY)
+  status      CampaignStatus @default(DRAFT)
+
+  startsAt DateTime?
+  endsAt   DateTime?
+
+  createdById String
+  createdBy   User   @relation("CampaignCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  coverImageFileAssetId String?
+  coverImageFileAsset   FileAsset? @relation("CampaignCoverImage", fields: [coverImageFileAssetId], references: [id], onDelete: SetNull)
+
+  ogImageFileAssetId String?
+  ogImageFileAsset   FileAsset? @relation("CampaignOgImage", fields: [ogImageFileAssetId], references: [id], onDelete: SetNull)
+
+  seoTitle          String?
+  seoDescription    String?
+  socialTitle       String?
+  socialDescription String?
+
+  formConfig Json?
+
+  accesses    CampaignAccess[]
+  submissions CampaignSubmission[]
+  stages      CampaignStage[]
+  images      CampaignImage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  campaignEventDetails  CampaignEventDetails?
+  campaignBankAccounts  CampaignBankAccount[]
+  campaignCryptoWallets CampaignCryptoWallet[]
+
+  @@index([status])
+  @@index([createdById])
+  @@index([startsAt, endsAt])
+  @@index([ogImageFileAssetId])
+  @@index([coverImageFileAssetId])
+  @@map("campaign")
+}
+
+model CampaignImage {
+  id          String   @id @default(cuid())
+  campaignId  String
+  fileAssetId String
+  position    Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  campaign  Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  fileAsset FileAsset @relation(fields: [fileAssetId], references: [id], onDelete: Restrict)
+
+  @@unique([campaignId, fileAssetId])
+  @@index([campaignId, position])
+}
+
+model CampaignEventDetails {
+  id String @id @default(cuid())
+
+  campaignId String   @unique
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  tourName String?
+  venue    String?
+  city     String?
+  state    String?
+  country  String?
+
+  eventStartsAt DateTime?
+  eventEndsAt   DateTime?
+  timezone      String?
+
+  supportEnabled     Boolean  @default(false)
+  supportDescription String?
+  suggestedAmount    Decimal? @db.Decimal(12, 2)
+  supportCurrency    String   @default("NGN")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("campaign_event_details")
+}
+
+model CampaignBankAccount {
+  id String @id @default(cuid())
+
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  displayName   String
+  bankName      String
+  accountName   String
+  accountNumber String
+  currency      String @default("USD")
+  country       String
+
+  routingNumber String?
+  accountType   String?
+
+  swiftCode  String?
+  iban       String?
+  sortCode   String?
+  bankCode   String?
+  branchCode String?
+  branchName String?
+
+  bankAddress        String?
+  beneficiaryAddress String?
+
+  intermediaryBankName          String?
+  intermediaryBankSwiftCode     String?
+  intermediaryBankAccountNumber String?
+
+  instructions String?
+
+  isActive Boolean @default(true)
+  position Int     @default(0)
+
+  supportPayments CampaignSupportPayment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([campaignId])
+  @@index([isActive])
+  @@index([country])
+  @@map("campaign_bank_account")
+}
+
+model CampaignCryptoWallet {
+  id String @id @default(cuid())
+
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  displayName   String
+  coinName      String
+  coinSymbol    String
+  network       String
+  walletAddress String
+
+  qrCodeFileAssetId String?
+  qrCodeFileAsset   FileAsset? @relation("CryptoWalletQrCode", fields: [qrCodeFileAssetId], references: [id], onDelete: SetNull)
+
+  instructions String?
+
+  isActive Boolean @default(true)
+  position Int     @default(0)
+
+  supportPayments CampaignSupportPayment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([campaignId])
+  @@index([isActive])
+  @@index([network])
+  @@map("campaign_crypto_wallet")
+}
+
+model CampaignSupportPayment {
+  id String @id @default(cuid())
+
+  submissionId String
+  submission   CampaignSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  paymentMethod SupportPaymentMethod
+
+  bankAccountId String?
+  bankAccount   CampaignBankAccount? @relation(fields: [bankAccountId], references: [id], onDelete: SetNull)
+
+  cryptoWalletId String?
+  cryptoWallet   CampaignCryptoWallet? @relation(fields: [cryptoWalletId], references: [id], onDelete: SetNull)
+
+  amount   Decimal @db.Decimal(18, 8)
+  currency String  @default("NGN")
+
+  proofFileAssetId String
+  proofFileAsset   FileAsset @relation("SupportPaymentProof", fields: [proofFileAssetId], references: [id], onDelete: Restrict)
+
+  paymentReference String?
+  fanNote          String?
+
+  status SupportPaymentStatus @default(PENDING)
+
+  reviewedById String?
+  reviewedBy   User?   @relation("SupportPaymentReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  reviewedAt DateTime?
+  adminNote  String?
+
+  submittedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([submissionId])
+  @@index([bankAccountId])
+  @@index([cryptoWalletId])
+  @@index([paymentMethod])
+  @@index([status])
+  @@index([reviewedById])
+  @@map("campaign_support_payment")
+}
+
+// ==========================================
+// CAMPAIGN SHARE LINKS & ACCESS MANAGEMENT
+// ==========================================
+
+model CampaignAccess {
+  id String @id @default(cuid())
+
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  // SHA-256 hash of the original cryptographically
+  // secure token. Never store the raw token.
+  tokenHash      String @unique
+  encryptedToken String
+
+  isActive   Boolean   @default(true)
+  expiresAt  DateTime?
+  maxUses    Int?
+  usageCount Int       @default(0)
+
+  // Tracks when the link was last used.
+  lastUsedAt DateTime?
+
+  submissions CampaignSubmission[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([campaignId])
+  @@index([isActive])
+  @@index([expiresAt])
+  @@map("campaign_access")
+}
+
+// ==========================================
+// FAN MANAGEMENT
+// ==========================================
+
+model Fan {
+  id String @id @default(cuid())
+
+  firstName String
+  lastName  String
+  email     String?
+  phone     String?
+
+  addressLine1 String?
+  addressLine2 String?
+  city         String?
+  state        String?
+  postalCode   String?
+  country      String?
+
+  submissions CampaignSubmission[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([phone])
+  @@index([lastName, firstName])
+  @@map("fan")
+}
+
+// ==========================================
+// CAMPAIGN SUBMISSIONS
+// ==========================================
+
+model CampaignSubmission {
+  id            String @id @default(cuid())
+  referenceCode String @unique
+
+  fanId String
+  fan   Fan    @relation(fields: [fanId], references: [id], onDelete: Restrict)
+
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+
+  accessId String
+  access   CampaignAccess @relation(fields: [accessId], references: [id], onDelete: Restrict)
+
+  status        SubmissionStatus @default(PENDING)
+  winningStatus WinningStatus    @default(PENDING)
+
+  formResponses Json?
+
+  emailKey String?
+  phoneKey String?
+
+  deliveryAddressLine1 String?
+  deliveryAddressLine2 String?
+  deliveryCity         String?
+  deliveryState        String?
+  deliveryPostalCode   String?
+  deliveryCountry      String?
+
+  reviewedById String?
+  reviewedBy   User?   @relation("SubmissionReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  reviewedAt DateTime?
+  adminNotes String?
+
+  winningConfirmedAt DateTime?
+
+  files           SubmissionFile[]
+  statusHistory   SubmissionStatusHistory[]
+  stageProgress   SubmissionStage[]
+  instructions    SubmissionInstruction[]
+  prizes          SubmissionPrize[]
+  supportPayments CampaignSupportPayment[]
+
+  submittedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([campaignId, emailKey])
+  @@unique([campaignId, phoneKey])
+  @@unique([fanId, campaignId])
+  @@index([fanId])
+  @@index([campaignId])
+  @@index([accessId])
+  @@index([status])
+  @@index([winningStatus])
+  @@index([reviewedById])
+  @@index([submittedAt])
+  @@index([fanId, campaignId])
+  @@map("giveaway_submission")
+}
+
+// ==========================================
+// WINNING PRIZE
+// ==========================================
+
+model SubmissionPrize {
+  id String @id @default(cuid())
+
+  submissionId String
+  submission   CampaignSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+
+  type PrizeType
+
+  quantity Int @default(1)
+
+  imageFileAssetId String?
+  imageFileAsset   FileAsset? @relation("SubmissionPrizeImage", fields: [imageFileAssetId], references: [id], onDelete: SetNull)
+
+  specifications Json?
+
+  assignedById String?
+  assignedBy   User?   @relation("PrizeAssigner", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  fulfillment GiveawayFulfillment?
+
+  assignedAt DateTime @default(now())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([submissionId])
+  @@index([type])
+  @@index([assignedById])
+  @@map("submission_prize")
+}
+
+// ==========================================
+// SUBMISSION INSTRUCTION
+// ==========================================
+
+model SubmissionInstruction {
+  id String @id @default(cuid())
+
+  submissionId String
+  submission   CampaignSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String?
+  details     String?
+
+  status InstructionStatus @default(PENDING)
+
+  position Int @default(0)
+
+  issuedAt  DateTime  @default(now())
+  settledAt DateTime?
+
+  createdById String?
+  createdBy   User?   @relation("InstructionCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  updatedById String?
+  updatedBy   User?   @relation("InstructionUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([submissionId])
+  @@index([status])
+  @@index([position])
+  @@map("submission_instruction")
+}
+
+// ==========================================
+// SUBMISSION FILE ATTACHMENTS
+// ==========================================
+
+model SubmissionFile {
+  id String @id @default(cuid())
+
+  submissionId String
+  submission   CampaignSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  fileId String
+  file   FileAsset @relation(fields: [fileId], references: [id], onDelete: Restrict)
+
+  purpose String?
+
+  createdAt DateTime @default(now())
+
+  @@unique([submissionId, fileId])
+  @@index([submissionId])
+  @@index([fileId])
+  @@map("submission_file")
+}
+
+// ==========================================
+// SUBMISSION STATUS HISTORY
+// ==========================================
+
+model SubmissionStatusHistory {
+  id String @id @default(cuid())
+
+  submissionId String
+  submission   CampaignSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  previousStatus SubmissionStatus?
+  newStatus      SubmissionStatus
+
+  changedById String?
+  changedBy   User?   @relation("StatusChangedBy", fields: [changedById], references: [id], onDelete: SetNull)
+
+  note String?
+
+  createdAt DateTime @default(now())
+
+  @@index([submissionId])
+  @@index([changedById])
+  @@index([createdAt])
+  @@map("submission_status_history")
+}
+
+// ==========================================
+// CAMPAIGN STAGE DEFINITIONS
+// ==========================================
+
+model CampaignStage {
+  id String @id @default(cuid())
+
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String?
+  position    Int
+
+  isRequired Boolean @default(true)
+  isActive   Boolean @default(true)
+
+  submissionStages SubmissionStage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([campaignId, position])
+  @@index([campaignId])
+  @@index([isActive])
+  @@map("campaign_stage")
+}
+
+// ==========================================
+// INDIVIDUAL FAN STAGE PROGRESS
+// ==========================================
+
+model SubmissionStage {
+  id String @id @default(cuid())
+
+  submissionId String
+  submission   CampaignSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  campaignStageId String
+  campaignStage   CampaignStage @relation(fields: [campaignStageId], references: [id], onDelete: Restrict)
+
+  status StageStatus @default(NOT_STARTED)
+
+  assignedToId String?
+  assignedTo   User?   @relation("StageManager", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  startedAt   DateTime?
+  completedAt DateTime?
+
+  adminNotes String?
+
+  activities StageActivity[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([submissionId, campaignStageId])
+  @@index([submissionId])
+  @@index([campaignStageId])
+  @@index([status])
+  @@index([assignedToId])
+  @@map("submission_stage")
+}
+
+// ==========================================
+// STAGE ACTIVITY & AUDIT HISTORY
+// ==========================================
+
+model StageActivity {
+  id String @id @default(cuid())
+
+  submissionStageId String
+  submissionStage   SubmissionStage @relation(fields: [submissionStageId], references: [id], onDelete: Cascade)
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  action         StageActivityType
+  previousStatus StageStatus?
+  newStatus      StageStatus?
+
+  note     String?
+  metadata Json?
+
+  createdAt DateTime @default(now())
+
+  @@index([submissionStageId])
+  @@index([userId])
+  @@index([createdAt])
+  @@map("stage_activity")
+}
+
+// ==========================================
+// GIVEAWAY FULFILLMENT
+// ==========================================
+
+model GiveawayFulfillment {
+  id String @id @default(cuid())
+
+  prizeId String          @unique
+  prize   SubmissionPrize @relation(fields: [prizeId], references: [id], onDelete: Cascade)
+
+  type   FulfillmentType
+  status FulfillmentStatus @default(PENDING)
+
+  description String?
+  completedAt DateTime?
+
+  delivery Delivery?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([type])
+  @@map("giveaway_fulfillment")
+}
+
+// ==========================================
+// DELIVERY MANAGEMENT
+// ==========================================
+
+model Delivery {
+  id String @id @default(cuid())
+
+  fulfillmentId String              @unique
+  fulfillment   GiveawayFulfillment @relation(fields: [fulfillmentId], references: [id], onDelete: Restrict)
+
+  status DeliveryStatus @default(PENDING)
+
+  courierName    String?
+  trackingNumber String?
+  trackingUrl    String?
+
+  dispatchedAt DateTime?
+  estimatedAt  DateTime?
+  deliveredAt  DateTime?
+
+  proofOfDelivery String?
+  deliveryNotes   String?
+
+  updates DeliveryUpdate[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([trackingNumber])
+  @@map("delivery")
+}
+
+// ==========================================
+// DELIVERY STATUS & TRACKING UPDATES
+// ==========================================
+
+model DeliveryUpdate {
+  id String @id @default(cuid())
+
+  deliveryId String
+  delivery   Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+
+  status      DeliveryStatus
+  title       String?
+  description String?
+  location    String?
+
+  createdById String?
+  createdBy   User?   @relation("DeliveryUpdateAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([deliveryId])
+  @@index([createdById])
+  @@index([createdAt])
+  @@map("delivery_update")
+}
+
+// ==========================================
+// ADMINISTRATIVE ACTIVITY LOG
+// ==========================================
+
+model ActivityLog {
+  id String @id @default(cuid())
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("activity_log")
+}
+
+// ==========================================
+// ENUMS & CONSTANTS
+// ==========================================
+
+enum UserRole {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+enum CampaignStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  CLOSED
+  ARCHIVED
+}
+
+enum SubmissionStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum StageStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  PROCESSING
+  COMPLETED
+  BLOCKED
+  SKIPPED
+}
+
+enum StageActivityType {
+  STAGE_STARTED
+  STATUS_CHANGED
+  STAGE_COMPLETED
+  STAGE_BLOCKED
+  STAGE_SKIPPED
+  NOTE_ADDED
+  ASSIGNED
+  UNASSIGNED
+}
+
+enum PrizeType {
+  CAR
+  GIFT_BOX
+  CASH_GIFT
+  OTHER_PHYSICAL
+}
+
+enum WinningStatus {
+  PENDING
+  WON
+  NOT_SELECTED
+}
+
+enum InstructionStatus {
+  PENDING
+  SETTLED
+  CANCELLED
+}
+
+enum FulfillmentType {
+  PHYSICAL_DELIVERY
+  PHYSICAL_COLLECTION
+}
+
+enum FulfillmentStatus {
+  PENDING
+  INFORMATION_REQUIRED
+  PREPARING
+  READY
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum DeliveryStatus {
+  PENDING
+  ADDRESS_VERIFICATION
+  READY_FOR_DISPATCH
+  DISPATCHED
+  IN_TRANSIT
+  OUT_FOR_DELIVERY
+  DELIVERED
+  DELIVERY_FAILED
+  RETURNED
+  CANCELLED
+}
+
+enum CampaignType {
+  GIVEAWAY
+  EVENT
+}
+
+enum SupportPaymentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum SupportPaymentMethod {
+  BANK_TRANSFER
+  CRYPTO
+}
