@@ -1,4 +1,7 @@
-import type { CreateCampaignInput } from "@/src/lib/zodValidations/campaign";
+import type {
+  CreateCampaignInput,
+  UpdateCampaignInput,
+} from "@/src/lib/zodValidations/create-campaign";
 import type { FanRegistrationInput } from "@/src/lib/zodValidations/fan-registration";
 import type { AdminCampaignRegistrationDetailDTO } from "@/src/lib/types/dto/admin-campaign-registration-detail.dto";
 import type { AdminCampaignRegistrationsDTO } from "@/src/lib/types/dto/admin-campaign-registrations.dto";
@@ -6,7 +9,7 @@ import type { AdminCampaignDTO } from "@/src/lib/services/fetch-admin-campaigns"
 import type { CampaignAccessStatus } from "@/src/lib/services/generate-campaign-access";
 
 export type FanRegistrationState = {
-  status: "idle" | "success" | "error";
+  status: "idle" | "success" | "already_registered" | "error";
   message: string;
   referenceCode?: string;
   firstName?: string;
@@ -26,6 +29,15 @@ export type CreateCampaignActionState = {
   campaignId?: string;
   fieldErrors?: Partial<
     Record<keyof CreateCampaignInput, string[] | undefined>
+  >;
+};
+
+export type UpdateCampaignActionState = {
+  status: "idle" | "success" | "error";
+  message: string;
+  campaignId?: string;
+  fieldErrors?: Partial<
+    Record<keyof UpdateCampaignInput, string[] | undefined>
   >;
 };
 

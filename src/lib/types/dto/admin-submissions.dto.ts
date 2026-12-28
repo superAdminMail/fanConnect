@@ -4,10 +4,13 @@ export type AdminSubmissionPrizeDTO = {
   description: string | null;
   type: "CAR" | "GIFT_BOX" | "CASH_GIFT" | "OTHER_PHYSICAL";
   quantity: number;
-  image: {
+  images: {
     id: string;
+    fileAssetId: string;
     url: string | null;
-  } | null;
+    name: string;
+    position: number;
+  }[];
   assignedAt: string;
 };
 
@@ -33,6 +36,12 @@ export type AdminSubmissionDTO = {
   };
 
   prizes: AdminSubmissionPrizeDTO[];
+
+  paymentMethodAssignment: {
+    paymentMethod: "BANK_TRANSFER" | "CRYPTO";
+    destinationName: string;
+    assignedAt: string;
+  } | null;
 
   supportPayment: {
     status: "PENDING" | "APPROVED" | "REJECTED";

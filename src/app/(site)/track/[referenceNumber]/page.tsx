@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 
-import { getFanTrackingByReference } from "@/src/lib/services/fan-tracking";
+import { submitFanSupportReceiptAction } from "@/src/actions/fan/submitSupportReceipt";
 import FanTrackingView from "@/src/components/fan/tracking/FanTrackingView";
+import { getFanTrackingByReference } from "@/src/lib/services/fan/fan-tracking";
 
 type PageProps = {
   params: Promise<{
@@ -18,5 +19,12 @@ export default async function TrackingPage({ params }: PageProps) {
     notFound();
   }
 
-  return <FanTrackingView submission={submission} />;
+  return (
+    <FanTrackingView
+      submission={submission}
+      onSubmitReceipt={submitFanSupportReceiptAction.bind(null, {
+        referenceCode: referenceNumber,
+      })}
+    />
+  );
 }

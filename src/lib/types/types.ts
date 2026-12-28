@@ -19,6 +19,8 @@ type BaseUserDTO = {
 
 export type ProfileDTO = BaseUserDTO;
 
+export type UserDTO = BaseUserDTO;
+
 export type SessionUser = {
   id?: string | null;
   email?: string | null;

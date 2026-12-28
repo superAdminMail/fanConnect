@@ -46,10 +46,36 @@ export async function getAdminSubmissions(): Promise<AdminSubmissionsDTO> {
           type: true,
           quantity: true,
           assignedAt: true,
-          imageFileAsset: {
+          images: {
+            orderBy: {
+              position: "asc",
+            },
             select: {
               id: true,
-              url: true,
+              position: true,
+              fileAsset: {
+                select: {
+                  id: true,
+                  url: true,
+                  originalName: true,
+                },
+              },
+            },
+          },
+        },
+      },
+      paymentMethodAssignment: {
+        select: {
+          paymentMethod: true,
+          assignedAt: true,
+          bankAccount: {
+            select: {
+              displayName: true,
+            },
+          },
+          cryptoWallet: {
+            select: {
+              displayName: true,
             },
           },
         },
@@ -72,6 +98,7 @@ export async function getAdminSubmissions(): Promise<AdminSubmissionsDTO> {
   const mappedSubmissions: AdminSubmissionDTO[] = submissions.map(
     (submission) => {
       const latestPayment = submission.supportPayments[0];
+      const assignment = submission.paymentMethodAssignment;
 
       return {
         id: submission.id,
@@ -97,14 +124,25 @@ export async function getAdminSubmissions(): Promise<AdminSubmissionsDTO> {
           description: prize.description,
           type: prize.type,
           quantity: prize.quantity,
-          image: prize.imageFileAsset
-            ? {
-                id: prize.imageFileAsset.id,
-                url: prize.imageFileAsset.url,
-              }
-            : null,
+          images: prize.images.map((image) => ({
+            id: image.id,
+            fileAssetId: image.fileAsset.id,
+            url: image.fileAsset.url,
+            name: image.fileAsset.originalName,
+            position: image.position,
+          })),
           assignedAt: prize.assignedAt.toISOString(),
         })),
+        paymentMethodAssignment: assignment
+          ? {
+              paymentMethod: assignment.paymentMethod,
+              destinationName:
+                assignment.bankAccount?.displayName ??
+                assignment.cryptoWallet?.displayName ??
+                "Payment destination",
+              assignedAt: assignment.assignedAt.toISOString(),
+            }
+          : null,
         supportPayment: latestPayment
           ? {
               status: latestPayment.status,

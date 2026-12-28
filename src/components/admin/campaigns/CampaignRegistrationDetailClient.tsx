@@ -23,6 +23,7 @@ type CampaignRegistrationDetailClientProps = {
 
 export function CampaignRegistrationDetailClient({
   campaignId,
+  registrationId,
   initialData,
 }: CampaignRegistrationDetailClientProps) {
   const isGiveaway = initialData.campaign.type === "GIVEAWAY";
@@ -42,15 +43,22 @@ export function CampaignRegistrationDetailClient({
         <FanInformationCard fan={initialData.fan} />
       </div>
 
+      <InstructionsCard
+        campaignId={campaignId}
+        submissionId={registrationId}
+        instructions={initialData.instructions}
+      />
+
       {isGiveaway && (
         <>
           <DeliveryAddressCard address={initialData.deliveryAddress} />
 
           <RegistrationReviewCard registration={initialData} />
 
-          <InstructionsCard instructions={initialData.instructions} />
-
-          <ProgressStagesCard stages={initialData.stages} />
+          <ProgressStagesCard
+            registrationId={registrationId}
+            stages={initialData.stages}
+          />
 
           <GiveawayPrizesCard prizes={initialData.prizes} />
         </>

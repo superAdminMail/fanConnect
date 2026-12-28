@@ -1,5 +1,92 @@
 import type { CampaignSupportOptionsDTO } from "./campaign-support-payment.dto";
 
+export type FanTrackingPaymentMethodAssignmentDTO =
+  | {
+      paymentMethod: "BANK_TRANSFER";
+      assignedAt: string;
+      bankAccount: {
+        displayName: string;
+        bankName: string;
+        accountName: string;
+        accountNumber: string;
+        currency: string;
+        country: string | null;
+        accountType: string | null;
+        routingNumber: string | null;
+        swiftCode: string | null;
+        iban: string | null;
+        sortCode: string | null;
+        bankCode: string | null;
+        branchCode: string | null;
+        branchName: string | null;
+        bankAddress: string | null;
+        beneficiaryAddress: string | null;
+        intermediaryBankName: string | null;
+        intermediaryBankSwiftCode: string | null;
+        intermediaryBankAccountNumber: string | null;
+        instructions: string | null;
+      };
+      cryptoWallet: null;
+    }
+  | {
+      paymentMethod: "CRYPTO";
+      assignedAt: string;
+      bankAccount: null;
+      cryptoWallet: {
+        displayName: string;
+        coinName: string;
+        coinSymbol: string;
+        network: string;
+        walletAddress: string;
+        qrCode: {
+          url: string;
+          name: string;
+        } | null;
+        instructions: string | null;
+      };
+    }
+  | null;
+
+export type FanInstructionAttachmentDTO = {
+  id: string;
+  url: string | null;
+  name: string;
+  mimeType: string;
+  size: number;
+};
+
+export type FanInstructionResponseDTO = {
+  id: string;
+  message: string | null;
+  status: "SUBMITTED" | "ACCEPTED" | "ACTION_REQUIRED";
+  adminFeedback: string | null;
+  submittedAt: string;
+  reviewedAt: string | null;
+  attachments: FanInstructionAttachmentDTO[];
+};
+
+export type FanTrackingInstructionDTO = {
+  id: string;
+  title: string;
+  description: string | null;
+  details: string | null;
+  mode: "INFORMATIONAL" | "REQUIRES_RESPONSE";
+  responseType: "TEXT" | "FILE" | "TEXT_AND_FILE" | null;
+  status:
+    | "PENDING"
+    | "SUBMITTED"
+    | "UNDER_REVIEW"
+    | "ACTION_REQUIRED"
+    | "SETTLED"
+    | "CANCELLED"
+    | null;
+  dueAt: string | null;
+  issuedAt: string;
+  settledAt: string | null;
+  attachments: FanInstructionAttachmentDTO[];
+  responses: FanInstructionResponseDTO[];
+};
+
 export type FanTrackingDTO = {
   referenceCode: string;
   status: string;
@@ -8,6 +95,17 @@ export type FanTrackingDTO = {
   updatedAt: string;
   reviewedAt: string | null;
   winningConfirmedAt: string | null;
+
+  paymentMethodAssignment: FanTrackingPaymentMethodAssignmentDTO;
+
+  supportPayments: {
+    id: string;
+    amount: string;
+    currency: string;
+    status: string;
+    submittedAt: string;
+    reviewedAt: string | null;
+  }[];
 
   fan: {
     firstName: string;
@@ -54,15 +152,7 @@ export type FanTrackingDTO = {
     };
   }[];
 
-  instructions: {
-    id: string;
-    title: string;
-    description: string | null;
-    details: string | null;
-    status: string;
-    issuedAt: string;
-    settledAt: string | null;
-  }[];
+  instructions: FanTrackingInstructionDTO[];
 
   prizes: {
     id: string;
@@ -71,10 +161,12 @@ export type FanTrackingDTO = {
     type: string;
     quantity: number;
     assignedAt: string;
-    image: {
-      url: string;
+    images: {
+      id: string;
+      url: string | null;
       name: string;
-    } | null;
+      position: number;
+    }[];
     fulfillment: {
       type: string;
       status: string;

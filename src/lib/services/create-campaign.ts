@@ -8,7 +8,7 @@ import { requireRole } from "@/src/lib/auth/require-role";
 import type {
   CreateCampaignInput,
   UploadedCampaignFile,
-} from "@/src/lib/zodValidations/campaign";
+} from "@/src/lib/zodValidations/create-campaign";
 
 type CreateCampaignServiceInput = {
   createdById: string;

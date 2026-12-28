@@ -78,12 +78,47 @@ export type AdminCampaignRegistrationDetailDTO = {
     title: string;
     description: string | null;
     details: string | null;
-    status: "PENDING" | "SETTLED" | "CANCELLED";
+    mode: "INFORMATIONAL" | "REQUIRES_RESPONSE";
+    responseType: "TEXT" | "FILE" | "TEXT_AND_FILE" | null;
+    status:
+      | "PENDING"
+      | "SUBMITTED"
+      | "UNDER_REVIEW"
+      | "ACTION_REQUIRED"
+      | "SETTLED"
+      | "CANCELLED"
+      | null;
+    dueAt: string | null;
     position: number;
     issuedAt: string;
     settledAt: string | null;
     createdBy: string | null;
     updatedBy: string | null;
+    attachments: {
+      id: string;
+      fileAssetId: string;
+      fileName: string;
+      originalName: string;
+      mimeType: string;
+      url: string | null;
+    }[];
+    responses: {
+      id: string;
+      message: string | null;
+      status: "SUBMITTED" | "ACCEPTED" | "ACTION_REQUIRED";
+      adminFeedback: string | null;
+      submittedAt: string;
+      reviewedAt: string | null;
+      reviewedBy: string | null;
+      attachments: {
+        id: string;
+        fileAssetId: string;
+        fileName: string;
+        originalName: string;
+        mimeType: string;
+        url: string | null;
+      }[];
+    }[];
   }[];
 
   stages: {
@@ -145,11 +180,15 @@ export type AdminCampaignRegistrationDetailDTO = {
     type: "CAR" | "GIFT_BOX" | "CASH_GIFT" | "OTHER_PHYSICAL";
     quantity: number;
     specifications: string | null;
-    image: {
+    images: {
+      id: string;
+      fileAssetId: string;
       fileName: string;
+      originalName: string;
       url: string | null;
       mimeType: string;
-    } | null;
+      position: number;
+    }[];
     assignedAt: string;
     assignedBy: string | null;
     fulfillment: {

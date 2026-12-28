@@ -29,6 +29,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/src/components/ui/card";
+import CampaignPublishingSection from "@/src/components/admin/campaigns/CampaignPublishingSection";
 
 function getStatusVariant(
   status: string,
@@ -267,6 +268,11 @@ export default function CampaignDetailsPage() {
           </div>
         </CardContent>
       </Card>
+
+      <CampaignPublishingSection
+        campaignId={campaign.id}
+        status={campaign.status}
+      />
 
       <Card>
         <CardHeader>

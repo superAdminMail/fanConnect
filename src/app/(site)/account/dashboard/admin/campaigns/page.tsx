@@ -12,6 +12,7 @@ import {
   Link2,
   CalendarCheck,
   Copy,
+  Pencil,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -40,10 +41,12 @@ function getStatusVariant(status: string) {
       return "default";
     case "DRAFT":
       return "secondary";
-    case "COMPLETED":
+    case "PAUSED":
       return "outline";
-    case "CANCELLED":
+    case "CLOSED":
       return "destructive";
+    case "ARCHIVED":
+      return "secondary";
     default:
       return "secondary";
   }
@@ -274,6 +277,18 @@ export default function AdminCampaignsPage() {
                         >
                           <Copy className="mr-2 h-4 w-4" />
                           Copy link
+                        </Button>
+
+                        <Button
+                          variant="outline"
+                          render={
+                            <Link
+                              href={`/account/dashboard/admin/campaigns/${campaign.id}/edit`}
+                            />
+                          }
+                        >
+                          <Pencil className="mr-2 h-4 w-4" />
+                          Edit
                         </Button>
 
                         <Button

@@ -45,6 +45,10 @@ model User {
 
   reviewedSupportPayments CampaignSupportPayment[] @relation("SupportPaymentReviewer")
 
+  assignedPaymentMethods submissionPaymentMethodAssignment[] @relation("PaymentMethodAssigner")
+
+  reviewedInstructionResponses InstructionResponse[] @relation("InstructionResponseReviewer")
+
   @@unique([email])
   @@index([role])
   @@map("user")
@@ -158,12 +162,15 @@ model FileAsset {
 
   campaignCoverImages Campaign[] @relation("CampaignCoverImage")
 
-  submissionPrizeImages SubmissionPrize[] @relation("SubmissionPrizeImage")
+  submissionPrizeImages SubmissionPrizeImage[] @relation("SubmissionPrizeImageAsset")
 
   supportPaymentProofs CampaignSupportPayment[] @relation("SupportPaymentProof")
   cryptoWalletQrCodes  CampaignCryptoWallet[]   @relation("CryptoWalletQrCode")
 
   campaignImages CampaignImage[]
+
+  instructionAttachments         SubmissionInstructionFile[]
+  instructionResponseAttachments InstructionResponseFile[]
 
   profileAvatarUser User? @relation("UserProfileAvatar")
 
@@ -258,7 +265,7 @@ model CampaignEventDetails {
   supportEnabled     Boolean  @default(false)
   supportDescription String?
   suggestedAmount    Decimal? @db.Decimal(12, 2)
-  supportCurrency    String   @default("NGN")
+  supportCurrency    String   @default("USD")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -301,7 +308,8 @@ model CampaignBankAccount {
   isActive Boolean @default(true)
   position Int     @default(0)
 
-  supportPayments CampaignSupportPayment[]
+  supportPayments       CampaignSupportPayment[]
+  submissionAssignments submissionPaymentMethodAssignment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -332,7 +340,8 @@ model CampaignCryptoWallet {
   isActive Boolean @default(true)
   position Int     @default(0)
 
-  supportPayments CampaignSupportPayment[]
+  supportPayments       CampaignSupportPayment[]
+  submissionAssignments submissionPaymentMethodAssignment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -385,6 +394,32 @@ model CampaignSupportPayment {
   @@index([status])
   @@index([reviewedById])
   @@map("campaign_support_payment")
+}
+
+model submissionPaymentMethodAssignment {
+  id String @id @default(cuid())
+
+  submissionId String             @unique
+  submission   CampaignSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  paymentMethod SupportPaymentMethod
+
+  bankAccountId String?
+  bankAccount   CampaignBankAccount? @relation(fields: [bankAccountId], references: [id], onDelete: Restrict)
+
+  cryptoWalletId String?
+  cryptoWallet   CampaignCryptoWallet? @relation(fields: [cryptoWalletId], references: [id], onDelete: Restrict)
+
+  assignedById String?
+  assignedBy   User?   @relation("PaymentMethodAssigner", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  assignedAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([bankAccountId])
+  @@index([cryptoWalletId])
+  @@index([assignedById])
+  @@map("submission_payment_assignment")
 }
 
 // ==========================================
@@ -491,6 +526,8 @@ model CampaignSubmission {
 
   winningConfirmedAt DateTime?
 
+  paymentMethodAssignment submissionPaymentMethodAssignment?
+
   files           SubmissionFile[]
   statusHistory   SubmissionStatusHistory[]
   stageProgress   SubmissionStage[]
@@ -532,8 +569,7 @@ model SubmissionPrize {
 
   quantity Int @default(1)
 
-  imageFileAssetId String?
-  imageFileAsset   FileAsset? @relation("SubmissionPrizeImage", fields: [imageFileAssetId], references: [id], onDelete: SetNull)
+  images SubmissionPrizeImage[] @relation("SubmissionPrizeImages")
 
   specifications Json?
 
@@ -553,6 +589,23 @@ model SubmissionPrize {
   @@map("submission_prize")
 }
 
+model SubmissionPrizeImage {
+  id                String @id @default(cuid())
+  submissionPrizeId String
+  fileAssetId       String
+
+  submissionPrize SubmissionPrize @relation("SubmissionPrizeImages", fields: [submissionPrizeId], references: [id], onDelete: Cascade)
+  fileAsset       FileAsset       @relation("SubmissionPrizeImageAsset", fields: [fileAssetId], references: [id], onDelete: Restrict)
+
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@unique([submissionPrizeId, fileAssetId])
+  @@unique([submissionPrizeId, position])
+  @@index([fileAssetId])
+  @@map("submission_prize_image")
+}
+
 // ==========================================
 // SUBMISSION INSTRUCTION
 // ==========================================
@@ -567,9 +620,16 @@ model SubmissionInstruction {
   description String?
   details     String?
 
-  status InstructionStatus @default(PENDING)
+  mode         InstructionMode          @default(INFORMATIONAL)
+  responseType InstructionResponseType?
+  status       InstructionStatus?
+
+  dueAt DateTime?
 
   position Int @default(0)
+
+  attachments SubmissionInstructionFile[]
+  responses   InstructionResponse[]
 
   issuedAt  DateTime  @default(now())
   settledAt DateTime?
@@ -586,7 +646,74 @@ model SubmissionInstruction {
   @@index([submissionId])
   @@index([status])
   @@index([position])
+  @@index([dueAt])
   @@map("submission_instruction")
+}
+
+model InstructionResponse {
+  id String @id @default(cuid())
+
+  instructionId String
+  instruction   SubmissionInstruction @relation(fields: [instructionId], references: [id], onDelete: Cascade)
+
+  message String?
+
+  status InstructionResponseStatus @default(SUBMITTED)
+
+  attachments InstructionResponseFile[]
+
+  adminFeedback String?
+
+  reviewedById String?
+  reviewedBy   User?   @relation("InstructionResponseReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  reviewedAt DateTime?
+
+  submittedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([instructionId])
+  @@index([status])
+  @@index([reviewedById])
+  @@index([submittedAt])
+  @@map("instruction_response")
+}
+
+model SubmissionInstructionFile {
+  id String @id @default(cuid())
+
+  instructionId String
+  instruction   SubmissionInstruction @relation(fields: [instructionId], references: [id], onDelete: Cascade)
+
+  fileAssetId String
+  fileAsset   FileAsset @relation(fields: [fileAssetId], references: [id], onDelete: Restrict)
+
+  position Int @default(0)
+
+  createdAt DateTime @default(now())
+
+  @@unique([instructionId, fileAssetId])
+  @@index([instructionId, position])
+  @@index([fileAssetId])
+  @@map("submission_instruction_file")
+}
+
+model InstructionResponseFile {
+  id String @id @default(cuid())
+
+  responseId String
+  response   InstructionResponse @relation(fields: [responseId], references: [id], onDelete: Cascade)
+
+  fileAssetId String
+  fileAsset   FileAsset @relation(fields: [fileAssetId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+
+  @@unique([responseId, fileAssetId])
+  @@index([responseId])
+  @@index([fileAssetId])
+  @@map("instruction_response_file")
 }
 
 // ==========================================
@@ -896,12 +1023,6 @@ enum WinningStatus {
   NOT_SELECTED
 }
 
-enum InstructionStatus {
-  PENDING
-  SETTLED
-  CANCELLED
-}
-
 enum FulfillmentType {
   PHYSICAL_DELIVERY
   PHYSICAL_COLLECTION
@@ -945,4 +1066,30 @@ enum SupportPaymentStatus {
 enum SupportPaymentMethod {
   BANK_TRANSFER
   CRYPTO
+}
+
+enum InstructionStatus {
+  PENDING
+  SUBMITTED
+  UNDER_REVIEW
+  ACTION_REQUIRED
+  SETTLED
+  CANCELLED
+}
+
+enum InstructionResponseType {
+  TEXT
+  FILE
+  TEXT_AND_FILE
+}
+
+enum InstructionResponseStatus {
+  SUBMITTED
+  ACCEPTED
+  ACTION_REQUIRED
+}
+
+enum InstructionMode {
+  INFORMATIONAL
+  REQUIRES_RESPONSE
 }

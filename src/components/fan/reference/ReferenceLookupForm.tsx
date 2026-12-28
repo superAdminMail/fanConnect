@@ -6,6 +6,7 @@ import { ArrowRight, Hash, Loader2, Search } from "lucide-react";
 import { toast } from "sonner";
 import { lookupFanReferenceAction } from "@/src/actions/fan/fan-reference-lookup";
 import type { FanReferenceLookupState } from "@/src/lib/types/actions";
+import { routes } from "@/src/routes";
 
 const initialFanReferenceLookupState: FanReferenceLookupState = {
   status: "idle",
@@ -28,7 +29,7 @@ export default function ReferenceLookupForm() {
     }
 
     if (state.status === "success" && state.referenceCode) {
-      router.push(`/registration/${encodeURIComponent(state.referenceCode)}`);
+      router.push(routes.registration.track(state.referenceCode));
     }
   }, [state, router]);
 

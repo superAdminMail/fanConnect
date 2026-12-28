@@ -275,14 +275,9 @@ export default function EventDetailsSection({
                   }
                   className={inputClassName}
                 >
-                  <option value="NGN">NGN - Nigerian Naira</option>
                   <option value="USD">USD - US Dollar</option>
                   <option value="GBP">GBP - British Pound</option>
                   <option value="EUR">EUR - Euro</option>
-                  <option value="CAD">CAD - Canadian Dollar</option>
-                  <option value="GHS">GHS - Ghanaian Cedi</option>
-                  <option value="KES">KES - Kenyan Shilling</option>
-                  <option value="ZAR">ZAR - South African Rand</option>
                 </select>
               </Field>
             </div>

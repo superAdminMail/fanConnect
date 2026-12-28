@@ -1,5 +1,5 @@
 import prisma from "@/src/lib/prisma";
-import type { FanTrackingDTO } from "../types/dto/fan-tracking.dto";
+import type { FanTrackingDTO } from "../../types/dto/fan-tracking.dto";
 
 export async function getFanTrackingByReference(
   referenceCode: string,
@@ -16,6 +16,67 @@ export async function getFanTrackingByReference(
       updatedAt: true,
       reviewedAt: true,
       winningConfirmedAt: true,
+
+      paymentMethodAssignment: {
+        select: {
+          paymentMethod: true,
+          assignedAt: true,
+          bankAccount: {
+            select: {
+              displayName: true,
+              bankName: true,
+              accountName: true,
+              accountNumber: true,
+              currency: true,
+              country: true,
+              accountType: true,
+              routingNumber: true,
+              swiftCode: true,
+              iban: true,
+              sortCode: true,
+              bankCode: true,
+              branchCode: true,
+              branchName: true,
+              bankAddress: true,
+              beneficiaryAddress: true,
+              intermediaryBankName: true,
+              intermediaryBankSwiftCode: true,
+              intermediaryBankAccountNumber: true,
+              instructions: true,
+            },
+          },
+          cryptoWallet: {
+            select: {
+              displayName: true,
+              coinName: true,
+              coinSymbol: true,
+              network: true,
+              walletAddress: true,
+              instructions: true,
+              qrCodeFileAsset: {
+                select: {
+                  url: true,
+                  originalName: true,
+                },
+              },
+            },
+          },
+        },
+      },
+
+      supportPayments: {
+        orderBy: {
+          submittedAt: "desc",
+        },
+        select: {
+          id: true,
+          amount: true,
+          currency: true,
+          status: true,
+          submittedAt: true,
+          reviewedAt: true,
+        },
+      },
 
       fan: {
         select: {
@@ -49,60 +110,6 @@ export async function getFanTrackingByReference(
               supportDescription: true,
               suggestedAmount: true,
               supportCurrency: true,
-            },
-          },
-          campaignBankAccounts: {
-            where: {
-              isActive: true,
-            },
-            orderBy: {
-              position: "asc",
-            },
-            select: {
-              id: true,
-              displayName: true,
-              bankName: true,
-              accountName: true,
-              accountNumber: true,
-              currency: true,
-              country: true,
-              routingNumber: true,
-              accountType: true,
-              swiftCode: true,
-              iban: true,
-              sortCode: true,
-              bankCode: true,
-              branchCode: true,
-              branchName: true,
-              bankAddress: true,
-              beneficiaryAddress: true,
-              intermediaryBankName: true,
-              intermediaryBankSwiftCode: true,
-              intermediaryBankAccountNumber: true,
-              instructions: true,
-            },
-          },
-          campaignCryptoWallets: {
-            where: {
-              isActive: true,
-            },
-            orderBy: {
-              position: "asc",
-            },
-            select: {
-              id: true,
-              displayName: true,
-              coinName: true,
-              coinSymbol: true,
-              network: true,
-              walletAddress: true,
-              instructions: true,
-              qrCodeFileAsset: {
-                select: {
-                  url: true,
-                  originalName: true,
-                },
-              },
             },
           },
         },
@@ -150,9 +157,54 @@ export async function getFanTrackingByReference(
           title: true,
           description: true,
           details: true,
+          mode: true,
+          responseType: true,
           status: true,
+          dueAt: true,
           issuedAt: true,
           settledAt: true,
+          attachments: {
+            orderBy: {
+              position: "asc",
+            },
+            select: {
+              id: true,
+              fileAsset: {
+                select: {
+                  url: true,
+                  originalName: true,
+                  mimeType: true,
+                  size: true,
+                },
+              },
+            },
+          },
+          responses: {
+            orderBy: {
+              submittedAt: "asc",
+            },
+            select: {
+              id: true,
+              message: true,
+              status: true,
+              adminFeedback: true,
+              submittedAt: true,
+              reviewedAt: true,
+              attachments: {
+                select: {
+                  id: true,
+                  fileAsset: {
+                    select: {
+                      url: true,
+                      originalName: true,
+                      mimeType: true,
+                      size: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
         },
       },
 
@@ -167,10 +219,19 @@ export async function getFanTrackingByReference(
           type: true,
           quantity: true,
           assignedAt: true,
-          imageFileAsset: {
+          images: {
+            orderBy: {
+              position: "asc",
+            },
             select: {
-              url: true,
-              originalName: true,
+              id: true,
+              position: true,
+              fileAsset: {
+                select: {
+                  url: true,
+                  originalName: true,
+                },
+              },
             },
           },
           fulfillment: {
@@ -214,15 +275,71 @@ export async function getFanTrackingByReference(
     return null;
   }
 
+  const isApproved = submission.status === "APPROVED";
+  const isGiveaway = submission.campaign.type === "GIVEAWAY";
+
   const canShowPrizes =
-    submission.campaign.type === "GIVEAWAY" &&
-    submission.status === "APPROVED" &&
-    submission.winningStatus === "WON";
+    isGiveaway && isApproved && submission.winningStatus === "WON";
 
   const event = submission.campaign.campaignEventDetails;
 
-  const supportEnabled =
-    submission.campaign.type === "EVENT" && event?.supportEnabled === true;
+  const supportEnabled = !isGiveaway && event?.supportEnabled === true;
+
+  const assignment =
+    isApproved && supportEnabled ? submission.paymentMethodAssignment : null;
+
+  const paymentMethodAssignment: FanTrackingDTO["paymentMethodAssignment"] =
+    assignment?.paymentMethod === "BANK_TRANSFER" && assignment.bankAccount
+      ? {
+          paymentMethod: "BANK_TRANSFER",
+          assignedAt: assignment.assignedAt.toISOString(),
+          bankAccount: {
+            displayName: assignment.bankAccount.displayName,
+            bankName: assignment.bankAccount.bankName,
+            accountName: assignment.bankAccount.accountName,
+            accountNumber: assignment.bankAccount.accountNumber,
+            currency: assignment.bankAccount.currency,
+            country: assignment.bankAccount.country,
+            accountType: assignment.bankAccount.accountType,
+            routingNumber: assignment.bankAccount.routingNumber,
+            swiftCode: assignment.bankAccount.swiftCode,
+            iban: assignment.bankAccount.iban,
+            sortCode: assignment.bankAccount.sortCode,
+            bankCode: assignment.bankAccount.bankCode,
+            branchCode: assignment.bankAccount.branchCode,
+            branchName: assignment.bankAccount.branchName,
+            bankAddress: assignment.bankAccount.bankAddress,
+            beneficiaryAddress: assignment.bankAccount.beneficiaryAddress,
+            intermediaryBankName: assignment.bankAccount.intermediaryBankName,
+            intermediaryBankSwiftCode:
+              assignment.bankAccount.intermediaryBankSwiftCode,
+            intermediaryBankAccountNumber:
+              assignment.bankAccount.intermediaryBankAccountNumber,
+            instructions: assignment.bankAccount.instructions,
+          },
+          cryptoWallet: null,
+        }
+      : assignment?.paymentMethod === "CRYPTO" && assignment.cryptoWallet
+        ? {
+            paymentMethod: "CRYPTO",
+            assignedAt: assignment.assignedAt.toISOString(),
+            bankAccount: null,
+            cryptoWallet: {
+              displayName: assignment.cryptoWallet.displayName,
+              coinName: assignment.cryptoWallet.coinName,
+              coinSymbol: assignment.cryptoWallet.coinSymbol,
+              network: assignment.cryptoWallet.network,
+              walletAddress: assignment.cryptoWallet.walletAddress,
+              qrCode: assignment.cryptoWallet.qrCodeFileAsset?.url
+                ? {
+                    url: assignment.cryptoWallet.qrCodeFileAsset.url,
+                    name: assignment.cryptoWallet.qrCodeFileAsset.originalName,
+                  }
+                : null,
+              instructions: assignment.cryptoWallet.instructions,
+            },
+          }
+        : null;
 
   return {
     referenceCode: submission.referenceCode,
@@ -232,6 +349,19 @@ export async function getFanTrackingByReference(
     updatedAt: submission.updatedAt.toISOString(),
     reviewedAt: submission.reviewedAt?.toISOString() ?? null,
     winningConfirmedAt: submission.winningConfirmedAt?.toISOString() ?? null,
+
+    paymentMethodAssignment,
+
+    supportPayments: supportEnabled
+      ? submission.supportPayments.map((payment) => ({
+          id: payment.id,
+          amount: payment.amount.toString(),
+          currency: payment.currency,
+          status: payment.status,
+          submittedAt: payment.submittedAt.toISOString(),
+          reviewedAt: payment.reviewedAt?.toISOString() ?? null,
+        }))
+      : [],
 
     fan: {
       firstName: submission.fan.firstName,
@@ -265,26 +395,8 @@ export async function getFanTrackingByReference(
                 ? (event.suggestedAmount?.toNumber() ?? null)
                 : null,
               currency: event.supportCurrency,
-              bankAccounts: supportEnabled
-                ? submission.campaign.campaignBankAccounts
-                : [],
-              cryptoWallets: supportEnabled
-                ? submission.campaign.campaignCryptoWallets.map((wallet) => ({
-                    id: wallet.id,
-                    displayName: wallet.displayName,
-                    coinName: wallet.coinName,
-                    coinSymbol: wallet.coinSymbol,
-                    network: wallet.network,
-                    walletAddress: wallet.walletAddress,
-                    qrCode: wallet.qrCodeFileAsset?.url
-                      ? {
-                          url: wallet.qrCodeFileAsset.url,
-                          name: wallet.qrCodeFileAsset.originalName,
-                        }
-                      : null,
-                    instructions: wallet.instructions,
-                  }))
-                : [],
+              bankAccounts: [],
+              cryptoWallets: [],
             },
           }
         : null,
@@ -314,9 +426,34 @@ export async function getFanTrackingByReference(
       title: instruction.title,
       description: instruction.description,
       details: instruction.details,
+      mode: instruction.mode,
+      responseType: instruction.responseType,
       status: instruction.status,
+      dueAt: instruction.dueAt?.toISOString() ?? null,
       issuedAt: instruction.issuedAt.toISOString(),
       settledAt: instruction.settledAt?.toISOString() ?? null,
+      attachments: instruction.attachments.map((attachment) => ({
+        id: attachment.id,
+        url: attachment.fileAsset.url,
+        name: attachment.fileAsset.originalName,
+        mimeType: attachment.fileAsset.mimeType,
+        size: attachment.fileAsset.size,
+      })),
+      responses: instruction.responses.map((response) => ({
+        id: response.id,
+        message: response.message,
+        status: response.status,
+        adminFeedback: response.adminFeedback,
+        submittedAt: response.submittedAt.toISOString(),
+        reviewedAt: response.reviewedAt?.toISOString() ?? null,
+        attachments: response.attachments.map((attachment) => ({
+          id: attachment.id,
+          url: attachment.fileAsset.url,
+          name: attachment.fileAsset.originalName,
+          mimeType: attachment.fileAsset.mimeType,
+          size: attachment.fileAsset.size,
+        })),
+      })),
     })),
 
     prizes: canShowPrizes
@@ -327,12 +464,12 @@ export async function getFanTrackingByReference(
           type: prize.type,
           quantity: prize.quantity,
           assignedAt: prize.assignedAt.toISOString(),
-          image: prize.imageFileAsset?.url
-            ? {
-                url: prize.imageFileAsset.url,
-                name: prize.imageFileAsset.originalName,
-              }
-            : null,
+          images: prize.images.map((image) => ({
+            id: image.id,
+            url: image.fileAsset.url,
+            name: image.fileAsset.originalName,
+            position: image.position,
+          })),
           fulfillment: prize.fulfillment
             ? {
                 type: prize.fulfillment.type,

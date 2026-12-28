@@ -107,18 +107,79 @@ export async function getAdminCampaignRegistrationDetail(
           title: true,
           description: true,
           details: true,
+          mode: true,
+          responseType: true,
           status: true,
+          dueAt: true,
           position: true,
           issuedAt: true,
           settledAt: true,
+
           createdBy: {
             select: {
               name: true,
             },
           },
+
           updatedBy: {
             select: {
               name: true,
+            },
+          },
+
+          attachments: {
+            orderBy: {
+              position: "asc",
+            },
+            select: {
+              id: true,
+              fileAssetId: true,
+              fileAsset: {
+                select: {
+                  fileName: true,
+                  originalName: true,
+                  mimeType: true,
+                  url: true,
+                },
+              },
+            },
+          },
+
+          responses: {
+            orderBy: {
+              submittedAt: "desc",
+            },
+            select: {
+              id: true,
+              message: true,
+              status: true,
+              adminFeedback: true,
+              submittedAt: true,
+              reviewedAt: true,
+
+              reviewedBy: {
+                select: {
+                  name: true,
+                },
+              },
+
+              attachments: {
+                orderBy: {
+                  createdAt: "asc",
+                },
+                select: {
+                  id: true,
+                  fileAssetId: true,
+                  fileAsset: {
+                    select: {
+                      fileName: true,
+                      originalName: true,
+                      mimeType: true,
+                      url: true,
+                    },
+                  },
+                },
+              },
             },
           },
         },
@@ -189,11 +250,22 @@ export async function getAdminCampaignRegistrationDetail(
               name: true,
             },
           },
-          imageFileAsset: {
+          images: {
+            orderBy: {
+              position: "asc",
+            },
             select: {
-              fileName: true,
-              url: true,
-              mimeType: true,
+              id: true,
+              position: true,
+              fileAsset: {
+                select: {
+                  id: true,
+                  fileName: true,
+                  originalName: true,
+                  url: true,
+                  mimeType: true,
+                },
+              },
             },
           },
           fulfillment: {
@@ -399,12 +471,44 @@ export async function getAdminCampaignRegistrationDetail(
       title: instruction.title,
       description: instruction.description,
       details: instruction.details,
+      mode: instruction.mode,
+      responseType: instruction.responseType,
       status: instruction.status,
+      dueAt: instruction.dueAt?.toISOString() ?? null,
       position: instruction.position,
       issuedAt: instruction.issuedAt.toISOString(),
       settledAt: instruction.settledAt?.toISOString() ?? null,
+
       createdBy: instruction.createdBy?.name ?? null,
       updatedBy: instruction.updatedBy?.name ?? null,
+
+      attachments: instruction.attachments.map((attachment) => ({
+        id: attachment.id,
+        fileAssetId: attachment.fileAssetId,
+        fileName: attachment.fileAsset.fileName,
+        originalName: attachment.fileAsset.originalName,
+        mimeType: attachment.fileAsset.mimeType,
+        url: attachment.fileAsset.url,
+      })),
+
+      responses: instruction.responses.map((response) => ({
+        id: response.id,
+        message: response.message,
+        status: response.status,
+        adminFeedback: response.adminFeedback,
+        submittedAt: response.submittedAt.toISOString(),
+        reviewedAt: response.reviewedAt?.toISOString() ?? null,
+        reviewedBy: response.reviewedBy?.name ?? null,
+
+        attachments: response.attachments.map((attachment) => ({
+          id: attachment.id,
+          fileAssetId: attachment.fileAssetId,
+          fileName: attachment.fileAsset.fileName,
+          originalName: attachment.fileAsset.originalName,
+          mimeType: attachment.fileAsset.mimeType,
+          url: attachment.fileAsset.url,
+        })),
+      })),
     })),
 
     stages: submission.stageProgress.map((stage) => ({
@@ -440,7 +544,15 @@ export async function getAdminCampaignRegistrationDetail(
       specifications: prize.specifications
         ? JSON.stringify(prize.specifications)
         : null,
-      image: prize.imageFileAsset,
+      images: prize.images.map((image) => ({
+        id: image.id,
+        fileAssetId: image.fileAsset.id,
+        fileName: image.fileAsset.fileName,
+        originalName: image.fileAsset.originalName,
+        url: image.fileAsset.url,
+        mimeType: image.fileAsset.mimeType,
+        position: image.position,
+      })),
       assignedAt: prize.assignedAt.toISOString(),
       assignedBy: prize.assignedBy?.name ?? null,
       fulfillment: prize.fulfillment

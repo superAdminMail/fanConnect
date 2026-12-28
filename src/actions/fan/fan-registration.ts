@@ -2,11 +2,9 @@
 
 import prisma from "@/src/lib/prisma";
 import { generateFanReference } from "@/src/lib/services/generate-fan-reference";
-import {
-  createFanRegistrationSchema,
-  type FanRegistrationInput,
-} from "@/src/lib/zodValidations/fan-registration";
+import { createFanRegistrationSchema } from "@/src/lib/zodValidations/fan-registration";
 import { Prisma } from "@/src/generated/prisma/client";
+import { CampaignStatus } from "@/src/generated/prisma/enums";
 import { normalizePhoneNumber } from "@/src/lib/services/phone-normalization";
 import {
   findCampaignAccessByToken,
@@ -38,6 +36,7 @@ export async function createFanRegistrationAction(
   }
 
   const initialStatus = getCampaignAccessStatus(access);
+
   if (initialStatus !== "ACTIVE") {
     return {
       status: "error",
@@ -59,11 +58,10 @@ export async function createFanRegistrationAction(
 
   const registration = parsed.data;
   const email = registration.email?.trim().toLowerCase() || null;
+  const country = registration.country.trim();
+  const isGiveaway = access.campaign.type === "GIVEAWAY";
 
-  const normalizedPhone = normalizePhoneNumber(
-    registration.phone,
-    registration.country,
-  );
+  const normalizedPhone = normalizePhoneNumber(registration.phone, country);
 
   if (!normalizedPhone.success) {
     return {
@@ -88,12 +86,34 @@ export async function createFanRegistrationAction(
     };
   }
 
-  const addressLine1 = registration.addressLine1?.trim() || null;
-  const addressLine2 = registration.addressLine2?.trim() || null;
-  const city = registration.city?.trim() || null;
-  const state = registration.state?.trim() || null;
-  const postalCode = registration.postalCode?.trim() || null;
-  const country = registration.country?.trim() || null;
+  const addressLine1 = isGiveaway
+    ? registration.addressLine1?.trim() || null
+    : null;
+  const addressLine2 = isGiveaway
+    ? registration.addressLine2?.trim() || null
+    : null;
+  const city = isGiveaway ? registration.city?.trim() || null : null;
+  const state = isGiveaway ? registration.state?.trim() || null : null;
+  const postalCode = isGiveaway
+    ? registration.postalCode?.trim() || null
+    : null;
+  const deliveryCountry = isGiveaway
+    ? registration.deliveryCountry?.trim() || null
+    : null;
+
+  const alreadyRegistered = (referenceCode: string): FanRegistrationState => ({
+    status: "already_registered",
+    message: "You're already registered for this campaign.",
+    referenceCode,
+    firstName: registration.firstName,
+    campaignTitle: access.campaign.title,
+  });
+
+  const contactConflict = (): FanRegistrationState => ({
+    status: "error",
+    message:
+      "Your email address and phone number appear to belong to different registrations. Please check your details.",
+  });
 
   try {
     return await prisma.$transaction(async (tx) => {
@@ -127,6 +147,7 @@ export async function createFanRegistrationAction(
         currentAccess,
         transactionNow,
       );
+
       if (currentStatus !== "ACTIVE") {
         return {
           status: "error",
@@ -141,20 +162,59 @@ export async function createFanRegistrationAction(
       });
 
       if (!reference.available) {
+        if (reference.reason === "ALREADY_REGISTERED") {
+          return alreadyRegistered(reference.referenceCode);
+        }
+
+        if (reference.reason === "CONTACT_CONFLICT") {
+          return contactConflict();
+        }
+
         return {
           status: "error",
           message: reference.message,
         };
       }
 
+      const existingFans = await tx.fan.findMany({
+        where: {
+          OR: [...(email ? [{ email }] : []), ...(phone ? [{ phone }] : [])],
+        },
+        select: {
+          id: true,
+          firstName: true,
+          email: true,
+          phone: true,
+        },
+        take: 2,
+      });
+
+      if (existingFans.length > 1) {
+        return contactConflict();
+      }
+
       const usageUpdate = await tx.campaignAccess.updateMany({
         where: {
           id: access.id,
           isActive: true,
-          maxUses: currentAccess.maxUses,
-          ...(currentAccess.maxUses !== null
-            ? { usageCount: { lt: currentAccess.maxUses } }
+          ...(currentAccess.expiresAt
+            ? { expiresAt: { gt: transactionNow } }
             : {}),
+          ...(currentAccess.maxUses !== null
+            ? {
+                maxUses: currentAccess.maxUses,
+                usageCount: { lt: currentAccess.maxUses },
+              }
+            : {}),
+          campaign: {
+            status: CampaignStatus.ACTIVE,
+            OR: [{ startsAt: null }, { startsAt: { lte: transactionNow } }],
+            AND: [
+              {
+                OR: [{ endsAt: null }, { endsAt: { gt: transactionNow } }],
+              },
+            ],
+          },
         },
         data: {
           usageCount: { increment: 1 },
@@ -163,27 +223,53 @@ export async function createFanRegistrationAction(
       });
 
       if (usageUpdate.count === 0) {
-        throw new Error("REGISTRATION_LINK_LIMIT_REACHED");
+        throw new Error("CAMPAIGN_ACCESS_NO_LONGER_AVAILABLE");
       }
 
-      const fan = await tx.fan.create({
-        data: {
-          firstName: registration.firstName,
-          lastName: registration.lastName,
-          email,
-          phone,
-          addressLine1,
-          addressLine2,
-          city,
-          state,
-          postalCode,
-          country,
-        },
-        select: {
-          id: true,
-          firstName: true,
-        },
-      });
+      const existingFan = existingFans[0];
+
+      const fan = existingFan
+        ? await tx.fan.update({
+            where: { id: existingFan.id },
+            data: {
+              firstName: registration.firstName,
+              lastName: registration.lastName,
+              email: email ?? existingFan.email,
+              phone: phone ?? existingFan.phone,
+              country,
+              ...(isGiveaway
+                ? {
+                    addressLine1,
+                    addressLine2,
+                    city,
+                    state,
+                    postalCode,
+                  }
+                : {}),
+            },
+            select: {
+              id: true,
+              firstName: true,
+            },
+          })
+        : await tx.fan.create({
+            data: {
+              firstName: registration.firstName,
+              lastName: registration.lastName,
+              email,
+              phone,
+              country,
+              addressLine1,
+              addressLine2,
+              city,
+              state,
+              postalCode,
+            },
+            select: {
+              id: true,
+              firstName: true,
+            },
+          });
 
       await tx.campaignSubmission.create({
         data: {
@@ -198,7 +284,7 @@ export async function createFanRegistrationAction(
           deliveryCity: city,
           deliveryState: state,
           deliveryPostalCode: postalCode,
-          deliveryCountry: country,
+          deliveryCountry,
         },
       });
 
@@ -213,11 +299,12 @@ export async function createFanRegistrationAction(
   } catch (error) {
     if (
       error instanceof Error &&
-      error.message === "REGISTRATION_LINK_LIMIT_REACHED"
+      error.message === "CAMPAIGN_ACCESS_NO_LONGER_AVAILABLE"
     ) {
       return {
         status: "error",
-        message: "This registration link has reached its usage limit.",
+        message:
+          "This campaign is no longer accepting registrations. Please refresh the page.",
       };
     }
 
@@ -225,25 +312,34 @@ export async function createFanRegistrationAction(
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
+      const existingSubmissions = await prisma.campaignSubmission.findMany({
+        where: {
+          campaignId: access.campaignId,
+          OR: [
+            ...(email ? [{ emailKey: email }] : []),
+            ...(phone ? [{ phoneKey: phone }] : []),
+          ],
+        },
+        select: {
+          referenceCode: true,
+        },
+        take: 2,
+      });
+
+      if (existingSubmissions.length === 1) {
+        return alreadyRegistered(existingSubmissions[0].referenceCode);
+      }
+
+      if (existingSubmissions.length > 1) {
+        return contactConflict();
+      }
+
       const target = error.meta?.target;
       const targetFields = Array.isArray(target)
         ? target
         : typeof target === "string"
           ? [target]
           : [];
-
-      if (
-        targetFields.includes("emailKey") ||
-        targetFields.includes("phoneKey") ||
-        targetFields.includes("campaignId_emailKey") ||
-        targetFields.includes("campaignId_phoneKey") ||
-        targetFields.includes("fanId_campaignId")
-      ) {
-        return {
-          status: "error",
-          message: "You have already registered for this campaign.",
-        };
-      }
 
       if (targetFields.includes("referenceCode")) {
         return {

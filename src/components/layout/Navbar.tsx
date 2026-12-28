@@ -92,7 +92,7 @@ export default function Navbar({
 
         <div className="hidden items-center gap-3 md:flex">
           <Link
-            href="/"
+            href="/track"
             className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
           >
             <Search className="h-4 w-4" />
@@ -142,7 +142,7 @@ export default function Navbar({
             ))}
 
             <Link
-              href="/"
+              href="/track"
               onClick={() => setIsOpen(false)}
               className="mt-3 inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground"
             >

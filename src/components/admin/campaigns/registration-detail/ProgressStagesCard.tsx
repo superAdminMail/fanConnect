@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   Card,
   CardContent,
@@ -8,14 +9,25 @@ import type { AdminCampaignRegistrationDetailDTO } from "@/src/lib/types/dto/adm
 import { formatDate, StatusBadge } from "./registration-detail-shared";
 
 type ProgressStagesCardProps = {
+  registrationId: string;
   stages: AdminCampaignRegistrationDetailDTO["stages"];
 };
 
-export function ProgressStagesCard({ stages }: ProgressStagesCardProps) {
+export function ProgressStagesCard({
+  registrationId,
+  stages,
+}: ProgressStagesCardProps) {
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="flex flex-row items-center justify-between gap-4">
         <CardTitle>Progress Stages</CardTitle>
+
+        <Link
+          href={`/account/dashboard/admin/progress?registrationId=${encodeURIComponent(registrationId)}`}
+          className="inline-flex h-9 shrink-0 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          Update progress
+        </Link>
       </CardHeader>
 
       <CardContent>

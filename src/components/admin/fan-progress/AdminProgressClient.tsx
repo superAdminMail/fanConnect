@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Card,
@@ -23,6 +24,7 @@ import {
 
 type AdminProgressClientProps = {
   initialData: AdminProgressDTO;
+  selectedRegistrationId?: string;
 };
 
 const stageStatuses: {
@@ -52,7 +54,10 @@ function formatDate(value: string) {
   }).format(date);
 }
 
-export function AdminProgressClient({ initialData }: AdminProgressClientProps) {
+export function AdminProgressClient({
+  initialData,
+  selectedRegistrationId,
+}: AdminProgressClientProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -67,6 +72,9 @@ export function AdminProgressClient({ initialData }: AdminProgressClientProps) {
     const query = search.trim().toLowerCase();
 
     return initialData.submissions.filter((submission) => {
+      const matchesRegistration =
+        !selectedRegistrationId || submission.id === selectedRegistrationId;
+
       const matchesSearch =
         !query ||
         [
@@ -87,9 +95,20 @@ export function AdminProgressClient({ initialData }: AdminProgressClientProps) {
         stageStatus === "ALL" ||
         submission.stages.some((stage) => stage.status === stageStatus);
 
-      return matchesSearch && matchesCampaign && matchesStageStatus;
+      return (
+        matchesRegistration &&
+        matchesSearch &&
+        matchesCampaign &&
+        matchesStageStatus
+      );
     });
-  }, [initialData.submissions, search, campaignType, stageStatus]);
+  }, [
+    initialData.submissions,
+    search,
+    campaignType,
+    stageStatus,
+    selectedRegistrationId,
+  ]);
 
   const stats = [
     {
@@ -185,7 +204,11 @@ export function AdminProgressClient({ initialData }: AdminProgressClientProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Approved registrations</CardTitle>
+          <CardTitle>
+            {selectedRegistrationId
+              ? "Registration progress"
+              : "Approved registrations"}
+          </CardTitle>
           <p className="text-sm text-muted-foreground">
             View and manage the progress of approved campaign registrations.
           </p>
@@ -226,6 +249,20 @@ export function AdminProgressClient({ initialData }: AdminProgressClientProps) {
               ))}
             </select>
           </div>
+
+          {selectedRegistrationId && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/30 p-3">
+              <p className="text-sm text-muted-foreground">
+                Showing progress for one selected registration.
+              </p>
+              <Link
+                href="/account/dashboard/admin/progress"
+                className="text-sm font-medium text-primary hover:underline"
+              >
+                Show all registrations
+              </Link>
+            </div>
+          )}
 
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
@@ -276,6 +313,7 @@ export function AdminProgressClient({ initialData }: AdminProgressClientProps) {
                 return (
                   <details
                     key={submission.id}
+                    open={submission.id === selectedRegistrationId}
                     className="group rounded-lg border"
                   >
                     <summary className="flex cursor-pointer list-none flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between">

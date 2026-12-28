@@ -37,6 +37,8 @@ export default async function RegistrationPage({
             coverImageUrl={campaign.coverImageFileAsset?.url}
             startsAt={campaign.startsAt}
             endsAt={campaign.endsAt}
+            eventStartsAt={campaign.campaignEventDetails?.eventStartsAt}
+            eventEndsAt={campaign.campaignEventDetails?.eventEndsAt}
           />
         </div>
 

@@ -1,8 +1,17 @@
 import { getAdminProgress } from "@/src/lib/services/fetch-admin-progress";
 import { AdminProgressClient } from "@/src/components/admin/fan-progress/AdminProgressClient";
 
-const AdminProgressPage = async () => {
-  const initialData = await getAdminProgress();
+type AdminProgressPageProps = {
+  searchParams: Promise<{
+    registrationId?: string;
+  }>;
+};
+
+const AdminProgressPage = async ({ searchParams }: AdminProgressPageProps) => {
+  const [{ registrationId }, initialData] = await Promise.all([
+    searchParams,
+    getAdminProgress(),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -16,7 +25,10 @@ const AdminProgressPage = async () => {
         </p>
       </div>
 
-      <AdminProgressClient initialData={initialData} />
+      <AdminProgressClient
+        initialData={initialData}
+        selectedRegistrationId={registrationId}
+      />
     </div>
   );
 };

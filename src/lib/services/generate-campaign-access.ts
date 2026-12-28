@@ -6,7 +6,7 @@ import {
 } from "node:crypto";
 
 import type { Prisma } from "@/src/generated/prisma/client";
-import { UserRole } from "@/src/generated/prisma/enums";
+import { CampaignStatus, UserRole } from "@/src/generated/prisma/enums";
 import { requireRole } from "@/src/lib/auth/require-role";
 import prisma from "@/src/lib/prisma";
 
@@ -23,7 +23,7 @@ export type CampaignAccessStateInput = {
   maxUses: number | null;
   usageCount: number;
   campaign?: {
-    status: string;
+    status: CampaignStatus;
     startsAt: Date | null;
     endsAt: Date | null;
   };
@@ -67,19 +67,30 @@ export function getCampaignAccessStatus(
   access: CampaignAccessStateInput,
   now = new Date(),
 ): CampaignAccessStatus {
-  if (!access.isActive) return "DEACTIVATED";
-  if (access.expiresAt && access.expiresAt <= now) return "EXPIRED";
+  if (!access.isActive) {
+    return "DEACTIVATED";
+  }
+
+  if (access.expiresAt && access.expiresAt <= now) {
+    return "EXPIRED";
+  }
+
   if (access.maxUses !== null && access.usageCount >= access.maxUses) {
     return "LIMIT_REACHED";
   }
 
-  if (
-    access.campaign &&
-    (access.campaign.status !== "ACTIVE" ||
-      (access.campaign.startsAt && access.campaign.startsAt > now) ||
-      (access.campaign.endsAt && access.campaign.endsAt <= now))
-  ) {
-    return "CAMPAIGN_UNAVAILABLE";
+  if (access.campaign) {
+    if (access.campaign.status !== CampaignStatus.ACTIVE) {
+      return "CAMPAIGN_UNAVAILABLE";
+    }
+
+    if (access.campaign.startsAt && access.campaign.startsAt > now) {
+      return "CAMPAIGN_UNAVAILABLE";
+    }
+
+    if (access.campaign.endsAt && access.campaign.endsAt <= now) {
+      return "CAMPAIGN_UNAVAILABLE";
+    }
   }
 
   return "ACTIVE";
@@ -91,12 +102,16 @@ export function getCampaignAccessStatusMessage(
   switch (status) {
     case "DEACTIVATED":
       return "This registration link is invalid or inactive.";
+
     case "EXPIRED":
       return "This registration link has expired.";
+
     case "LIMIT_REACHED":
       return "This registration link has reached its usage limit.";
+
     case "CAMPAIGN_UNAVAILABLE":
       return "This campaign is not currently accepting registrations.";
+
     case "ACTIVE":
       return "";
   }
@@ -141,7 +156,15 @@ export async function findCampaignAccessByToken(accessToken: string) {
           status: true,
           startsAt: true,
           endsAt: true,
-          coverImageFileAsset: { select: { url: true } },
+          coverImageFileAsset: {
+            select: { url: true },
+          },
+          campaignEventDetails: {
+            select: {
+              eventStartsAt: true,
+              eventEndsAt: true,
+            },
+          },
         },
       },
     },

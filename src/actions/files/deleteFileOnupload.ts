@@ -35,6 +35,8 @@ async function isFileAssetInUse(
               : {},
           },
         },
+        { instructionAttachments: { some: {} } },
+        { instructionResponseAttachments: { some: {} } },
       ],
     },
     select: { id: true },

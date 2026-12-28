@@ -8,9 +8,15 @@ import Footer from "./Footer";
 
 type PublicSiteChromeProps = {
   children: ReactNode;
+  siteName: string;
+  logoUrl: string | null;
 };
 
-export default function PublicSiteChrome({ children }: PublicSiteChromeProps) {
+export default function PublicSiteChrome({
+  children,
+  siteName,
+  logoUrl,
+}: PublicSiteChromeProps) {
   const pathname = usePathname();
 
   const isAccountRoute =
@@ -23,7 +29,7 @@ export default function PublicSiteChrome({ children }: PublicSiteChromeProps) {
 
   return (
     <>
-      <Navbar />
+      <Navbar siteName={siteName} logoUrl={logoUrl} />
       {children}
       <Footer />
     </>

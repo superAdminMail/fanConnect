@@ -1,12 +1,12 @@
 "use server";
 
 import prisma from "@/src/lib/prisma";
-import { createCampaign } from "@/src/lib/services/campaign";
+import { createCampaign } from "@/src/lib/services/create-campaign";
 import { createCampaignAccessWithTransaction } from "@/src/lib/services/generate-campaign-access";
 import {
   createCampaignSchema,
   type UploadedCampaignFile,
-} from "@/src/lib/zodValidations/campaign";
+} from "@/src/lib/zodValidations/create-campaign";
 import type { CampaignEventDetailsDto } from "@/src/lib/types/dto/campaign-event";
 import { getCurrentUser } from "@/src/lib/session/getCurrentUser";
 import { UserRole } from "@/src/generated/prisma/enums";
@@ -43,7 +43,11 @@ export async function createCampaignAction(
   _previousState: CreateCampaignActionState,
   formData: FormData,
 ): Promise<CreateCampaignActionState> {
+  let stage = "Initializing campaign creation";
+  let userId: string | null = null;
+
   try {
+    stage = "Retrieving current user";
     const currentUser = await getCurrentUser();
 
     if (!currentUser) {
@@ -53,12 +57,18 @@ export async function createCampaignAction(
       };
     }
 
+    userId = currentUser.id;
+
+    stage = "Checking administrator permissions";
+
     if (!userHasRole(currentUser, [UserRole.ADMIN])) {
       return {
         status: "error",
         message: "You are not authorized to create campaigns.",
       };
     }
+
+    stage = "Parsing uploaded campaign files";
 
     const coverImage = parseJsonField<UploadedCampaignFile | null>(
       formData,
@@ -90,6 +100,14 @@ export async function createCampaignAction(
       !galleryImages.success ||
       !eventDetails.success
     ) {
+      console.error("[createCampaignAction] Invalid JSON form fields", {
+        userId,
+        coverImage: coverImage.success,
+        ogImage: ogImage.success,
+        galleryImages: galleryImages.success,
+        eventDetails: eventDetails.success,
+      });
+
       return {
         status: "error",
         message: "One or more submitted fields contain invalid data.",
@@ -110,6 +128,8 @@ export async function createCampaignAction(
       };
     }
 
+    stage = "Building campaign input";
+
     const input = {
       type: getFormValue(formData, "type") || undefined,
       title: getFormValue(formData, "title"),
@@ -126,9 +146,16 @@ export async function createCampaignAction(
       socialDescription: getFormValue(formData, "socialDescription"),
     };
 
+    stage = "Validating campaign input";
+
     const validation = createCampaignSchema.safeParse(input);
 
     if (!validation.success) {
+      console.error("[createCampaignAction] Campaign validation failed", {
+        userId,
+        issues: validation.error.issues,
+      });
+
       return {
         status: "error",
         message: "Please correct the highlighted fields.",
@@ -136,20 +163,33 @@ export async function createCampaignAction(
       };
     }
 
-    const result = await prisma.$transaction(async (tx) => {
-      const campaign = await createCampaign(tx, {
-        createdById: currentUser.id,
-        data: validation.data,
-      });
+    stage = "Creating campaign and access credentials";
 
-      const access = await createCampaignAccessWithTransaction(tx, {
-        campaignId: campaign.id,
-      });
+    const result = await prisma.$transaction(
+      async (tx) => {
+        const campaign = await createCampaign(tx, {
+          createdById: currentUser.id,
+          data: validation.data,
+        });
 
-      return {
-        campaign,
-        access,
-      };
+        const access = await createCampaignAccessWithTransaction(tx, {
+          campaignId: campaign.id,
+        });
+
+        return {
+          campaign,
+          access,
+        };
+      },
+      {
+        maxWait: 10000,
+        timeout: 20000,
+      },
+    );
+
+    console.info("[createCampaignAction] Campaign created successfully", {
+      userId,
+      campaignId: result.campaign.id,
     });
 
     return {
@@ -157,7 +197,16 @@ export async function createCampaignAction(
       message: "Campaign created successfully.",
       campaignId: result.campaign.id,
     };
-  } catch {
+  } catch (error) {
+    console.error("[createCampaignAction] Campaign creation failed", {
+      stage,
+      userId,
+      error,
+      errorMessage:
+        error instanceof Error ? error.message : "Unknown server error",
+      stack: error instanceof Error ? error.stack : undefined,
+    });
+
     return {
       status: "error",
       message: "We could not create the campaign. Please try again.",

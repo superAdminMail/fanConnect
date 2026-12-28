@@ -18,7 +18,7 @@ import EventDetailsSection from "@/src/components/admin/campaigns/EventDetailsSe
 import type {
   CreateCampaignInput,
   UploadedCampaignFile,
-} from "@/src/lib/zodValidations/campaign";
+} from "@/src/lib/zodValidations/create-campaign";
 import { deleteFileAction } from "@/src/actions/files/deleteFileOnupload";
 import { createCampaignAction } from "@/src/actions/admin/campaigns/create-campaign";
 import type { CreateCampaignActionState } from "@/src/lib/types/actions";
@@ -115,28 +115,30 @@ function ImageUpload({
           </div>
         </div>
       ) : (
-        <UploadButton
-          endpoint="campaignImages"
-          onClientUploadComplete={(files) => {
-            const file = files?.[0];
+        <div className="inline-flex items-center rounded-xl bg-slate-800 p-1.5 shadow-sm dark:bg-black">
+          <UploadButton
+            endpoint="campaignImages"
+            onClientUploadComplete={(files) => {
+              const file = files?.[0];
 
-            if (!file) {
-              toast.error("No image was uploaded.");
-              return;
-            }
+              if (!file) {
+                toast.error("No image was uploaded.");
+                return;
+              }
 
-            onUpload({
-              key: file.key,
-              url: file.url,
-              name: file.name,
-              size: file.size,
-              type: file.type,
-            });
-          }}
-          onUploadError={(error) => {
-            toast.error(error.message || "Image upload failed.");
-          }}
-        />
+              onUpload({
+                key: file.key,
+                url: file.url,
+                name: file.name,
+                size: file.size,
+                type: file.type,
+              });
+            }}
+            onUploadError={(error) => {
+              toast.error(error.message || "Image upload failed.");
+            }}
+          />
+        </div>
       )}
     </div>
   );
@@ -389,28 +391,30 @@ export default function CreateCampaignForm() {
             </p>
           </div>
 
-          <UploadButton
-            endpoint="campaignImages"
-            onClientUploadComplete={(files) => {
-              if (!files?.length) {
-                toast.error("No images were uploaded.");
-                return;
-              }
+          <div className="inline-flex items-center rounded-xl bg-slate-800 p-1.5 shadow-sm dark:bg-black">
+            <UploadButton
+              endpoint="campaignImages"
+              onClientUploadComplete={(files) => {
+                if (!files?.length) {
+                  toast.error("No images were uploaded.");
+                  return;
+                }
 
-              addGalleryImages(
-                files.map((file) => ({
-                  key: file.key,
-                  url: file.url,
-                  name: file.name,
-                  size: file.size,
-                  type: file.type,
-                })),
-              );
-            }}
-            onUploadError={(error) => {
-              toast.error(error.message || "Gallery upload failed.");
-            }}
-          />
+                addGalleryImages(
+                  files.map((file) => ({
+                    key: file.key,
+                    url: file.url,
+                    name: file.name,
+                    size: file.size,
+                    type: file.type,
+                  })),
+                );
+              }}
+              onUploadError={(error) => {
+                toast.error(error.message || "Gallery upload failed.");
+              }}
+            />
+          </div>
 
           {galleryImages.length > 0 && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">

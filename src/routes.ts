@@ -4,7 +4,7 @@ export const publicRoutes = [
   "/auth/forgot-password",
   "/auth/reset-password",
   "/campaigns/:accessToken",
-  "/registration/:referenceNumber",
+  "/track/:referenceNumber",
   "/api/uploadthing",
   "/privacy-policy",
   "/terms-of-service",
@@ -78,6 +78,6 @@ export const routes = {
 
   registration: {
     track: (referenceNumber: string) =>
-      `/registration/${encodeURIComponent(referenceNumber)}`,
+      `/track/${encodeURIComponent(referenceNumber)}`,
   },
 } as const;

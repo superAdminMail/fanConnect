@@ -3,11 +3,10 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 import { Toaster } from "@/src/components/ui/sonner";
-import Navbar from "@/src/components/layout/Navbar";
-import Footer from "@/src/components/layout/Footer";
 import UploadThingSSR from "@/src/components/providers/UploadThingSSR";
 import PublicSiteChrome from "../components/layout/PublicSiteChrome";
 import QueryProvider from "../providers/queryProvider";
+import { getPublicSiteConfigurations } from "../lib/services/site-configurations/get-public-site-configurations";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,25 +18,36 @@ const geistMono = Geist({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "FanConnect",
-  description: "Discover exciting giveaways and track your registrations.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const siteConfig = await getPublicSiteConfigurations();
 
-export default function RootLayout({
+  return {
+    title: siteConfig.seoTitle || siteConfig.siteName,
+    description:
+      siteConfig.seoDescription ||
+      siteConfig.siteDescription ||
+      "Discover exciting giveaways and track your registrations.",
+  };
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const siteConfig = await getPublicSiteConfigurations();
   return (
     <html
-      lang="en"
+      lang={siteConfig.locale.replace("_", "-").split("-")[0]}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <UploadThingSSR />
         <QueryProvider>
-          <PublicSiteChrome>
+          <PublicSiteChrome
+            siteName={siteConfig.siteName}
+            logoUrl={siteConfig.siteLogo?.url ?? null}
+          >
             {children}
             <Toaster />
           </PublicSiteChrome>

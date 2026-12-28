@@ -31,6 +31,12 @@ export const fanRegistrationSchema = z
       ])
       .optional(),
 
+    country: z
+      .string()
+      .trim()
+      .min(2, "Country must be at least 2 characters.")
+      .max(100, "Country is too long."),
+
     addressLine1: z
       .string()
       .trim()
@@ -66,10 +72,10 @@ export const fanRegistrationSchema = z
       .optional()
       .or(z.literal("")),
 
-    country: z
+    deliveryCountry: z
       .string()
       .trim()
-      .max(100, "Country is too long.")
+      .max(100, "Delivery country is too long.")
       .optional()
       .or(z.literal("")),
   })
@@ -88,7 +94,11 @@ export const createFanRegistrationSchema = (
       ["addressLine1", data.addressLine1, "Delivery address is required."],
       ["city", data.city, "City is required."],
       ["state", data.state, "State or region is required."],
-      ["country", data.country, "Country is required."],
+      [
+        "deliveryCountry",
+        data.deliveryCountry,
+        "Delivery country is required.",
+      ],
     ] as const;
 
     for (const [field, value, message] of requiredAddressFields) {
@@ -125,11 +135,11 @@ export const createFanRegistrationSchema = (
       });
     }
 
-    if (data.country && data.country.trim().length < 2) {
+    if (data.deliveryCountry && data.deliveryCountry.trim().length < 2) {
       ctx.addIssue({
         code: "custom",
-        message: "Country must be at least 2 characters.",
-        path: ["country"],
+        message: "Delivery country must be at least 2 characters.",
+        path: ["deliveryCountry"],
       });
     }
   });

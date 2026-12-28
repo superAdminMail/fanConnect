@@ -17,7 +17,7 @@ type AssignSubmissionPrizeInput = {
   description?: string;
   type: PrizeType;
   quantity?: number;
-  imageFileAssetId?: string;
+  imageFileAssetIds?: string[];
 };
 
 async function authorizeAdmin(): Promise<
@@ -261,6 +261,12 @@ export async function assignSubmissionPrizeAction(
   const description = input.description?.trim() || undefined;
   const quantity = input.quantity ?? 1;
 
+  const imageFileAssetIds = [
+    ...new Set(
+      (input.imageFileAssetIds ?? []).map((id) => id.trim()).filter(Boolean),
+    ),
+  ];
+
   if (!input.submissionId.trim() || !name) {
     return {
       success: false,
@@ -291,6 +297,13 @@ export async function assignSubmissionPrizeAction(
     return {
       success: false,
       message: "Invalid prize type or quantity.",
+    };
+  }
+
+  if (imageFileAssetIds.length > 5) {
+    return {
+      success: false,
+      message: "A prize can have a maximum of five images.",
     };
   }
 
@@ -330,29 +343,45 @@ export async function assignSubmissionPrizeAction(
         };
       }
 
-      if (input.imageFileAssetId?.trim()) {
-        const image = await tx.fileAsset.findUnique({
-          where: { id: input.imageFileAssetId.trim() },
-          select: { id: true },
+      if (imageFileAssetIds.length > 0) {
+        const images = await tx.fileAsset.findMany({
+          where: {
+            id: {
+              in: imageFileAssetIds,
+            },
+            uploadedById: authorization.userId,
+            mimeType: {
+              startsWith: "image/",
+            },
+          },
+          select: {
+            id: true,
+          },
         });
 
-        if (!image) {
+        if (images.length !== imageFileAssetIds.length) {
           return {
             success: false,
-            message: "The selected prize image could not be found.",
+            message:
+              "One or more prize images could not be found or are not available to you.",
           };
         }
       }
 
-      await tx.submissionPrize.create({
+      const prize = await tx.submissionPrize.create({
         data: {
           submissionId: input.submissionId,
           name,
           description,
           type: input.type,
           quantity,
-          imageFileAssetId: input.imageFileAssetId?.trim() || null,
           assignedById: authorization.userId,
+          images: {
+            create: imageFileAssetIds.map((fileAssetId, position) => ({
+              fileAssetId,
+              position,
+            })),
+          },
         },
       });
 

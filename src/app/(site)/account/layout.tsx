@@ -5,8 +5,6 @@ import { requireAuthenticatedUser } from "@/src/lib/auth/require-authenticated-u
 import AccountLayout from "@/src/components/account/AccountLayout";
 import DashboardLoading from "@/src/components/account/DashboardLoading";
 
-export const instant = false;
-
 async function AuthenticatedAccount({ children }: { children: ReactNode }) {
   const currentUser = await requireAuthenticatedUser();
 

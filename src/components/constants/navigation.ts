@@ -15,6 +15,7 @@ import {
   ChartNoAxesCombined,
   Megaphone,
   Clock,
+  Banknote,
 } from "lucide-react";
 
 import { FaFacebook, FaInstagram, FaYoutube } from "react-icons/fa";
@@ -275,33 +276,39 @@ export const DASHBOARD_MENU = {
           href: "/account/dashboard/admin/fulfilment",
           icon: Truck,
         },
-      ],
-    },
-    {
-      title: "Content Management",
-      links: [
+
         {
-          name: "Media Library",
-          href: "/account/dashboard/admin/media",
-          icon: Image,
-        },
-        {
-          name: "Announcements",
-          href: "/account/dashboard/admin/announcements",
-          icon: Megaphone,
+          name: "Payments Management",
+          href: "/account/dashboard/admin/payments",
+          icon: Banknote,
         },
       ],
     },
-    {
-      title: "Communication",
-      links: [
-        {
-          name: "Support Inbox",
-          href: "/account/dashboard/admin/support",
-          icon: LifeBuoy,
-        },
-      ],
-    },
+    // {
+    //   title: "Content Management",
+    //   links: [
+    //     {
+    //       name: "Media Library",
+    //       href: "/account/dashboard/admin/media",
+    //       icon: Image,
+    //     },
+    //     {
+    //       name: "Announcements",
+    //       href: "/account/dashboard/admin/announcements",
+    //       icon: Megaphone,
+    //     },
+    //   ],
+    // },
+    // {
+    //   title: "Communication",
+    //   links: [
+    //     {
+    //       name: "Support Inbox",
+    //       href: "/account/dashboard/admin/support",
+    //       icon: LifeBuoy,
+    //     },
+    //   ],
+    // },
     {
       title: "System",
       links: [
@@ -310,19 +317,19 @@ export const DASHBOARD_MENU = {
           href: "/account/dashboard/admin/site-configuration",
           icon: Globe,
         },
-        {
-          name: "Activity Logs",
-          href: "/account/dashboard/admin/activity-logs",
-          icon: Clock,
-        },
+        // {
+        //   name: "Activity Logs",
+        //   href: "/account/dashboard/admin/activity-logs",
+        //   icon: Clock,
+        // },
         {
           name: "Profile",
-          href: "/account/dashboard/profile",
+          href: "/account/dashboard/admin/profile",
           icon: User,
         },
         {
           name: "Settings",
-          href: "/account/dashboard/settings",
+          href: "/account/dashboard/admin/settings",
           icon: Settings,
         },
       ],

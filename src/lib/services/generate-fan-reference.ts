@@ -14,6 +14,17 @@ type ReferenceCheckResult =
     }
   | {
       available: false;
+      reason: "ALREADY_REGISTERED";
+      referenceCode: string;
+    }
+  | {
+      available: false;
+      reason: "CONTACT_CONFLICT";
+      message: string;
+    }
+  | {
+      available: false;
+      reason: "REFERENCE_UNAVAILABLE";
       message: string;
     };
 
@@ -42,33 +53,39 @@ export async function generateFanReference(
   if (!email && !phone) {
     return {
       available: false,
+      reason: "REFERENCE_UNAVAILABLE",
       message: "An email address or phone number is required.",
     };
   }
 
-  const contactConditions = [
-    ...(email ? [{ email }] : []),
-    ...(phone ? [{ phone }] : []),
-  ];
-
-  const existingSubmission = await tx.campaignSubmission.findFirst({
+  const existingSubmissions = await tx.campaignSubmission.findMany({
     where: {
       campaignId: input.campaignId,
-      fan: {
-        is: {
-          OR: contactConditions,
-        },
-      },
+      OR: [
+        ...(email ? [{ emailKey: email }] : []),
+        ...(phone ? [{ phoneKey: phone }] : []),
+      ],
     },
     select: {
       referenceCode: true,
     },
+    take: 2,
   });
 
-  if (existingSubmission) {
+  if (existingSubmissions.length > 1) {
     return {
       available: false,
-      message: "You have already registered for this campaign.",
+      reason: "CONTACT_CONFLICT",
+      message:
+        "The email address and phone number match different registrations. Please check your details.",
+    };
+  }
+
+  if (existingSubmissions.length === 1) {
+    return {
+      available: false,
+      reason: "ALREADY_REGISTERED",
+      referenceCode: existingSubmissions[0].referenceCode,
     };
   }
 
@@ -90,6 +107,7 @@ export async function generateFanReference(
 
   return {
     available: false,
+    reason: "REFERENCE_UNAVAILABLE",
     message: "We could not generate a reference number. Please try again.",
   };
 }
