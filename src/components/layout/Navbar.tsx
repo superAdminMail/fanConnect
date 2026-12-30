@@ -241,7 +241,7 @@ export default function Navbar({
               </nav>
 
               {!isPending && isAuthenticated && (
-                <>
+                <div className="px-4">
                   <Separator className="bg-[#C8C0B0]" />
 
                   <Button
@@ -253,7 +253,7 @@ export default function Navbar({
                     <LogOut className="mr-2 h-4 w-4" />
                     {isSigningOut ? "Logging out..." : "Logout"}
                   </Button>
-                </>
+                </div>
               )}
 
               <p className="pt-3 text-center text-xs font-medium text-[#706B60]">

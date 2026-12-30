@@ -29,7 +29,7 @@ export default function HeroSection({ hero }: HeroSectionProps) {
   );
 
   return (
-    <section className="relative isolate grid min-h-[600px] w-full overflow-hidden bg-[#25251F] sm:min-h-[700px] lg:min-h-[800px]">
+    <section className="relative isolate grid min-h-[600px] w-full overflow-hidden bg-[#E8E3D7] sm:min-h-[700px] lg:min-h-[800px]">
       {image ? (
         <picture className="col-start-1 row-start-1 block h-full w-full">
           {mobileImage && (

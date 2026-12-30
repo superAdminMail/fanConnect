@@ -38,7 +38,7 @@ export function LoginForm() {
       });
 
       if (!loginResult.error) {
-        router.replace("/account/dashboard");
+        router.replace("/redirecting");
         router.refresh();
         return;
       }
@@ -56,7 +56,7 @@ export function LoginForm() {
         return;
       }
 
-      router.replace("/account/dashboard");
+      router.replace("/redirecting");
       router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");

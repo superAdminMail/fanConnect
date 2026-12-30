@@ -3,7 +3,7 @@ import { LoginForm } from "../_components/LoginForm";
 
 export const metadata: Metadata = {
   title: "Sign in or create an account",
-  description: "Access your fan account.",
+  description: "Access Administrative features.",
 };
 
 export default function LoginPage() {
