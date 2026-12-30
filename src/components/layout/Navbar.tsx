@@ -107,8 +107,8 @@ export default function Navbar({
           draggable={false}
           className={
             mobile
-              ? "h-8 w-auto max-w-[180px] object-contain"
-              : "h-10 w-auto max-w-[200px] object-contain sm:h-8 sm:max-w-[220px]"
+              ? "block h-9 max-h-9 w-auto max-w-[190px] object-contain"
+              : "block h-9 max-h-9 w-auto max-w-[150px] object-contain min-[480px]:h-10 min-[480px]:max-h-10 min-[480px]:max-w-[180px] sm:h-11 sm:max-h-11 sm:max-w-[210px] lg:h-12 lg:max-h-12 lg:max-w-[230px] xl:max-w-[260px]"
           }
         />
       );
@@ -118,7 +118,7 @@ export default function Navbar({
       <>
         <span
           className={`flex shrink-0 items-center justify-center rounded-lg bg-[#25251F] text-[#E8E3D7] ${
-            mobile ? "h-8 w-8" : "h-10 w-10"
+            mobile ? "size-9" : "size-9 sm:size-10"
           }`}
         >
           <span className="font-bold">
@@ -128,7 +128,7 @@ export default function Navbar({
 
         <span
           className={`truncate font-bold tracking-tight text-[#25251F] ${
-            mobile ? "text-base" : "text-lg sm:text-xl"
+            mobile ? "text-base" : "text-base sm:text-lg"
           }`}
         >
           {displayName}
@@ -139,17 +139,17 @@ export default function Navbar({
 
   return (
     <header className={headerClassName}>
-      <div className="flex h-20 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-3 px-4 sm:h-[76px] sm:px-6 lg:h-20 lg:px-8">
         <Link
           href="/"
           aria-label={`${displayName} home`}
-          className="flex min-w-0 shrink-0 items-center gap-2.5"
+          className="flex min-w-0 max-w-[65%] shrink items-center gap-2.5"
         >
           <Logo />
         </Link>
 
-        <div className="hidden shrink-0 items-center gap-8 lg:flex">
-          <nav className="hidden items-center gap-1 lg:flex">
+        <div className="hidden shrink-0 items-center gap-5 xl:flex 2xl:gap-8">
+          <nav className="flex items-center gap-1">
             {PUBLIC_NAV_LINKS.map((link) => {
               const active = isActive(link.href);
 
@@ -187,10 +187,10 @@ export default function Navbar({
           )}
         </div>
 
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex shrink-0 items-center gap-2 xl:hidden">
           <Sheet>
             <SheetTrigger
-              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#817968] bg-[#E8E3D7]/80 transition-colors hover:bg-[#DCD5C6]"
+              className="inline-flex size-10 items-center justify-center rounded-md border border-[#817968] bg-[#E8E3D7]/80 transition-colors hover:bg-[#DCD5C6]"
               aria-label="Open navigation menu"
             >
               <Menu className="size-5 text-[#25251F]" />
@@ -201,7 +201,7 @@ export default function Navbar({
               className="flex w-[300px] flex-col border-l border-[#C8C0B0] bg-[#F5F2EB] sm:w-[360px]"
             >
               <SheetHeader className="text-left">
-                <SheetTitle className="flex items-center gap-2 text-[#25251F]">
+                <SheetTitle className="flex min-h-10 items-center gap-2 text-[#25251F]">
                   <Logo mobile />
                 </SheetTitle>
               </SheetHeader>
@@ -228,7 +228,7 @@ export default function Navbar({
                       }`}
                     >
                       {link.name}
-                      <ChevronRight className="h-4 w-4 opacity-50" />
+                      <ChevronRight className="size-4 opacity-50" />
                     </Link>
                   );
                 })}
@@ -239,7 +239,7 @@ export default function Navbar({
                   href="/track"
                   className="inline-flex h-11 items-center justify-start rounded-md bg-[#25251F] px-4 text-sm font-bold text-[#E8E3D7] transition-colors hover:bg-[#3A3932]"
                 >
-                  <Search className="mr-2 h-4 w-4" />
+                  <Search className="mr-2 size-4" />
                   Check My Status
                 </Link>
               </nav>
@@ -254,7 +254,7 @@ export default function Navbar({
                     onClick={handleSignOut}
                     disabled={isSigningOut}
                   >
-                    <LogOut className="mr-2 h-4 w-4" />
+                    <LogOut className="mr-2 size-4" />
                     {isSigningOut ? "Logging out..." : "Logout"}
                   </Button>
                 </div>

@@ -6,7 +6,7 @@ const TourSection = ({ id }: TourSectionProps) => {
   return (
     <section
       id={id}
-      className="scroll-mt-20 bg-[#E8E3D7] px-5 py-18 sm:px-8 sm:py-20"
+      className="scroll-mt-20 bg-[#E8E3D7] px-5 py-20 sm:px-8 sm:py-18"
     >
       <div className="mx-auto max-w-7xl">
         <h2 className="mb-12 text-center text-6xl font-bold tracking-tight text-[#1D2D50] sm:mb-16 sm:text-8xl">
