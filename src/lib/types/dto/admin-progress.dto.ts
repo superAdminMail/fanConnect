@@ -8,7 +8,10 @@ export type AdminProgressStageStatus =
 
 export type AdminProgressInstructionStatus =
   | "PENDING"
+  | "SUBMITTED"
   | "SETTLED"
+  | "ACTION_REQUIRED"
+  | "UNDER_REVIEW"
   | "CANCELLED";
 
 export type AdminProgressManagerDTO = {

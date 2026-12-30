@@ -26,26 +26,28 @@ export default function CampaignOverview({
   const isGiveaway = type === "GIVEAWAY";
 
   return (
-    <section className="grid gap-6 p-6 sm:grid-cols-[1fr_180px] sm:p-8">
+    <section className="grid gap-6 border-b border-[#DCD5C6] p-6 sm:grid-cols-[1fr_180px] sm:p-8">
       <div>
-        <p className="text-xs font-bold uppercase tracking-widest text-gray-400">
+        <p className="public-muted-secondary text-xs font-bold uppercase tracking-widest">
           {isGiveaway ? "Giveaway" : "Event"}
         </p>
 
-        <h2 className="mt-2 text-xl font-bold">{title}</h2>
+        <h2 className="public-heading mt-2 text-xl font-bold">{title}</h2>
 
         {description && (
-          <p className="mt-2 text-sm leading-6 text-gray-500">{description}</p>
+          <p className="public-description mt-2 text-sm leading-6">
+            {description}
+          </p>
         )}
 
-        <div className="mt-5 space-y-2 text-sm text-gray-500">
+        <div className="public-muted mt-5 space-y-2 text-sm">
           <p>
-            <span className="font-medium text-gray-700">Registered:</span>{" "}
+            <span className="font-semibold text-[#25251F]">Registered:</span>{" "}
             {formatDate(submittedAt)}
           </p>
 
           <p>
-            <span className="font-medium text-gray-700">Last updated:</span>{" "}
+            <span className="font-semibold text-[#25251F]">Last updated:</span>{" "}
             {formatDate(updatedAt)}
           </p>
         </div>

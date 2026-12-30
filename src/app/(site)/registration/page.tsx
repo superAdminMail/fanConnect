@@ -24,10 +24,11 @@ export default async function RegistrationPage({
 
   const access = await findCampaignAccessByToken(accessToken);
   if (!access || getCampaignAccessStatus(access) !== "ACTIVE") notFound();
+
   const campaign = access.campaign;
 
   return (
-    <main className="min-h-screen bg-background px-4 py-10 sm:px-6 lg:py-16">
+    <main className="public-theme public-page min-h-screen px-4 py-10 sm:px-6 lg:py-16">
       <div className="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="lg:sticky lg:top-8">
           <CampaignDisplayCard

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Image as ImageIcon, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Image as ImageIcon } from "lucide-react";
 
 import {
   Dialog,
@@ -55,7 +55,7 @@ export default function FanImagePreview({
     if (!emptyMessage) return null;
 
     return (
-      <div className="flex h-32 items-center justify-center rounded-lg bg-gray-50 text-sm text-gray-400">
+      <div className="flex h-32 items-center justify-center rounded-lg border border-dashed border-[#C8C0B0] bg-[#E8E3D7] text-sm text-[#817968]">
         <ImageIcon className="mr-2 size-5" />
         {emptyMessage}
       </div>
@@ -76,22 +76,22 @@ export default function FanImagePreview({
             key={image.id}
             type="button"
             onClick={() => setSelectedIndex(index)}
-            className="group relative min-w-0 overflow-hidden rounded-lg bg-gray-100 text-left"
+            className="group relative min-w-0 overflow-hidden rounded-lg border border-[#C8C0B0] bg-[#E8E3D7] text-left"
             aria-label={`View ${image.name || `Item ${index + 1}`}`}
           >
             <img
               src={image.url}
               alt={image.name || `Item ${index + 1}`}
-              className={`w-full object-cover transition duration-200 group-hover:scale-105 ${
+              className={`w-full object-cover transition duration-300 group-hover:scale-105 ${
                 images.length === 1 ? "max-h-80 min-h-48" : "h-36 sm:h-40"
               }`}
             />
 
-            <span className="absolute bottom-2 left-2 rounded-full bg-black/65 px-3 py-1 text-xs font-medium text-white">
+            <span className="absolute bottom-2 left-2 max-w-[70%] truncate rounded-full bg-[#1D2D50]/85 px-3 py-1 text-xs font-medium text-[#F5F2EB]">
               {image.name || `Item ${index + 1}`}
             </span>
 
-            <span className="absolute bottom-2 right-2 rounded-full bg-black/65 px-2 py-1 text-[10px] font-medium text-white">
+            <span className="absolute bottom-2 right-2 rounded-full bg-[#1D2D50]/85 px-2 py-1 text-[10px] font-medium text-[#F5F2EB] transition group-hover:bg-[#1D2D50]">
               View image
             </span>
           </button>
@@ -104,22 +104,22 @@ export default function FanImagePreview({
           if (!open) closePreview();
         }}
       >
-        <DialogContent className="max-h-[95vh] overflow-hidden border-0 bg-black p-0 text-white sm:max-w-4xl">
+        <DialogContent className="max-h-[95vh] overflow-hidden border border-[#C8C0B0] bg-[#25251F] p-0 text-[#F5F2EB] sm:max-w-4xl">
           <DialogHeader className="absolute left-4 right-14 top-4 z-10">
-            <DialogTitle className="text-sm font-semibold text-white">
+            <DialogTitle className="text-sm font-semibold text-[#F5F2EB]">
               {selectedImage?.name ||
                 (selectedIndex !== null
                   ? `Item ${selectedIndex + 1}`
                   : "Image preview")}
             </DialogTitle>
-            <DialogDescription className="text-xs text-white/70">
+            <DialogDescription className="text-xs text-[#E8E3D7]/70">
               {selectedIndex !== null
                 ? `${selectedIndex + 1} of ${images.length}`
                 : ""}
             </DialogDescription>
           </DialogHeader>
 
-          <div className="relative flex min-h-[50vh] items-center justify-center bg-black p-4 pt-16">
+          <div className="relative flex min-h-[50vh] items-center justify-center bg-[#25251F] p-4 pt-16">
             {selectedImage && (
               <img
                 src={selectedImage.url}
@@ -134,7 +134,7 @@ export default function FanImagePreview({
                   type="button"
                   onClick={showPrevious}
                   aria-label="Previous image"
-                  className="absolute left-3 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/30"
+                  className="absolute left-3 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#E8E3D7]/20 bg-[#E8E3D7]/10 text-[#F5F2EB] transition hover:bg-[#E8E3D7]/25"
                 >
                   <ChevronLeft className="size-6" />
                 </button>
@@ -143,7 +143,7 @@ export default function FanImagePreview({
                   type="button"
                   onClick={showNext}
                   aria-label="Next image"
-                  className="absolute right-3 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/30"
+                  className="absolute right-3 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#E8E3D7]/20 bg-[#E8E3D7]/10 text-[#F5F2EB] transition hover:bg-[#E8E3D7]/25"
                 >
                   <ChevronRight className="size-6" />
                 </button>
@@ -161,8 +161,8 @@ export default function FanImagePreview({
                   aria-label={`View Item ${index + 1}`}
                   className={`size-2 rounded-full transition ${
                     selectedIndex === index
-                      ? "bg-white"
-                      : "bg-white/35 hover:bg-white/70"
+                      ? "bg-[#E8E3D7]"
+                      : "bg-[#E8E3D7]/35 hover:bg-[#E8E3D7]/70"
                   }`}
                 />
               ))}

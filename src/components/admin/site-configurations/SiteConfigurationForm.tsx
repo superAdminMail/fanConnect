@@ -5,9 +5,13 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2, ImagePlus, X } from "lucide-react";
 
+import { SiteConfigurationDTO } from "@/src/lib/types/dto/site-configurations/site-configurations.dto";
 import FileUpload from "@/src/components/shared/FileUpload";
-import type { SiteConfigurationDTO } from "@/src/lib/services/admin/site-configuration";
 import { saveSiteConfigurationAction } from "@/src/actions/admin/site-configurations/site-configuration";
+
+import HeroSection, {
+  type HeroSectionValues,
+} from "@/src/components/admin/site-configurations/HeroSection";
 
 type SelectedImage = {
   id: string;
@@ -64,6 +68,17 @@ export default function SiteConfigurationForm({
       : null,
   );
 
+  const [darkBackgroundLogo, setDarkBackgroundLogo] =
+    useState<SelectedImage | null>(
+      configuration.siteLogoDarkBackgroundFileAsset?.url
+        ? {
+            id: configuration.siteLogoDarkBackgroundFileAsset.id,
+            url: configuration.siteLogoDarkBackgroundFileAsset.url,
+            name: configuration.siteLogoDarkBackgroundFileAsset.originalName,
+          }
+        : null,
+    );
+
   const [ogImage, setOgImage] = useState<SelectedImage | null>(
     configuration.defaultOgImageFileAsset?.url
       ? {
@@ -73,6 +88,44 @@ export default function SiteConfigurationForm({
         }
       : null,
   );
+
+  const [hero, setHero] = useState<HeroSectionValues>({
+    heroEnabled: configuration.heroEnabled,
+    heroEyebrow: configuration.heroEyebrow ?? "",
+    heroTitle: configuration.heroTitle ?? "",
+    heroDescription: configuration.heroDescription ?? "",
+
+    heroDesktopImage: configuration.heroDesktopImageFileAsset?.url
+      ? {
+          id: configuration.heroDesktopImageFileAsset.id,
+          url: configuration.heroDesktopImageFileAsset.url,
+          name: configuration.heroDesktopImageFileAsset.originalName,
+        }
+      : null,
+
+    heroMobileImage: configuration.heroMobileImageFileAsset?.url
+      ? {
+          id: configuration.heroMobileImageFileAsset.id,
+          url: configuration.heroMobileImageFileAsset.url,
+          name: configuration.heroMobileImageFileAsset.originalName,
+        }
+      : null,
+
+    heroPrimaryButtonText: configuration.heroPrimaryButtonText ?? "",
+    heroPrimaryButtonLink: configuration.heroPrimaryButtonLink ?? "",
+    heroSecondaryButtonText: configuration.heroSecondaryButtonText ?? "",
+    heroSecondaryButtonLink: configuration.heroSecondaryButtonLink ?? "",
+
+    heroOverlayOpacity: configuration.heroOverlayOpacity,
+    heroTextAlignment: configuration.heroTextAlignment,
+  });
+
+  function updateHero(values: Partial<HeroSectionValues>) {
+    setHero((current) => ({
+      ...current,
+      ...values,
+    }));
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -90,15 +143,37 @@ export default function SiteConfigurationForm({
         supportEmail,
         supportPhone,
         siteDescription,
+
         siteLogoFileAssetId: logo?.id ?? null,
+        siteLogoDarkBackgroundFileAssetId: darkBackgroundLogo?.id ?? null,
+
         socialTitle,
         socialDescription,
+
         twitterHandle,
         twitterCard: twitterCard as "summary" | "summary_large_image",
+
         seoTitle,
         seoDescription,
         locale,
+
         defaultOgImageFileAssetId: ogImage?.id ?? null,
+
+        heroEnabled: hero.heroEnabled,
+        heroEyebrow: hero.heroEyebrow,
+        heroTitle: hero.heroTitle,
+        heroDescription: hero.heroDescription,
+
+        heroDesktopImageFileAssetId: hero.heroDesktopImage?.id ?? null,
+        heroMobileImageFileAssetId: hero.heroMobileImage?.id ?? null,
+
+        heroPrimaryButtonText: hero.heroPrimaryButtonText,
+        heroPrimaryButtonLink: hero.heroPrimaryButtonLink,
+        heroSecondaryButtonText: hero.heroSecondaryButtonText,
+        heroSecondaryButtonLink: hero.heroSecondaryButtonLink,
+
+        heroOverlayOpacity: hero.heroOverlayOpacity,
+        heroTextAlignment: hero.heroTextAlignment,
       });
 
       if (!result.success) {
@@ -189,31 +264,32 @@ export default function SiteConfigurationForm({
         <div>
           <h2 className="text-lg font-semibold">Brand assets</h2>
           <p className="text-sm text-muted-foreground">
-            Upload the logo and default social sharing image for your platform.
+            Upload separate logo variants for light and dark backgrounds, along
+            with your default social sharing image.
           </p>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
           <div className="space-y-3">
             <div>
-              <h3 className="text-sm font-medium">Site logo</h3>
+              <h3 className="text-sm font-medium">Light background logo</h3>
               <p className="text-xs text-muted-foreground">
-                Upload an image to represent your platform.
+                Use a dark-coloured logo for ivory and other light backgrounds.
               </p>
             </div>
 
             {logo ? (
-              <div className="relative flex min-h-32 items-center justify-center rounded-lg border bg-muted/30 p-4">
+              <div className="relative flex min-h-32 items-center justify-center rounded-lg border bg-[#E8E3D7] p-4">
                 <img
                   src={logo.url}
-                  alt="Site logo"
+                  alt="Light background site logo"
                   className="max-h-28 max-w-full object-contain"
                 />
                 <button
                   type="button"
                   onClick={() => setLogo(null)}
                   className="absolute right-2 top-2 rounded-full border bg-white p-1.5"
-                  aria-label="Remove selected logo"
+                  aria-label="Remove light background logo"
                 >
                   <X className="size-4" />
                 </button>
@@ -222,7 +298,7 @@ export default function SiteConfigurationForm({
               <div className="flex min-h-32 items-center justify-center rounded-lg border border-dashed bg-muted/20">
                 <div className="text-center text-muted-foreground">
                   <ImagePlus className="mx-auto mb-2 size-7" />
-                  <p className="text-xs">No logo selected</p>
+                  <p className="text-xs">No light background logo selected</p>
                 </div>
               </div>
             )}
@@ -231,7 +307,7 @@ export default function SiteConfigurationForm({
               endpoint="photoManager"
               multiple={false}
               maxFiles={1}
-              label="Upload site logo"
+              label="Upload light background logo"
               description="JPEG, PNG or WebP. Maximum 4MB."
               onUploadComplete={(files) => {
                 const file = files[0];
@@ -247,6 +323,59 @@ export default function SiteConfigurationForm({
           </div>
 
           <div className="space-y-3">
+            <div>
+              <h3 className="text-sm font-medium">Dark background logo</h3>
+              <p className="text-xs text-muted-foreground">
+                Use an ivory or light-coloured logo for dark backgrounds, such
+                as the homepage hero.
+              </p>
+            </div>
+
+            {darkBackgroundLogo ? (
+              <div className="relative flex min-h-32 items-center justify-center rounded-lg border border-[#3A3932] bg-[#25251F] p-4">
+                <img
+                  src={darkBackgroundLogo.url}
+                  alt="Dark background site logo"
+                  className="max-h-28 max-w-full object-contain"
+                />
+                <button
+                  type="button"
+                  onClick={() => setDarkBackgroundLogo(null)}
+                  className="absolute right-2 top-2 rounded-full border bg-white p-1.5 text-[#25251F]"
+                  aria-label="Remove dark background logo"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex min-h-32 items-center justify-center rounded-lg border border-dashed border-[#3A3932] bg-[#25251F]">
+                <div className="text-center text-[#E8E3D7]">
+                  <ImagePlus className="mx-auto mb-2 size-7" />
+                  <p className="text-xs">No dark background logo selected</p>
+                </div>
+              </div>
+            )}
+
+            <FileUpload
+              endpoint="photoManager"
+              multiple={false}
+              maxFiles={1}
+              label="Upload dark background logo"
+              description="JPEG, PNG or WebP. Maximum 4MB."
+              onUploadComplete={(files) => {
+                const file = files[0];
+                if (file) {
+                  setDarkBackgroundLogo({
+                    id: file.id,
+                    url: file.url,
+                    name: file.name,
+                  });
+                }
+              }}
+            />
+          </div>
+
+          <div className="space-y-3 md:col-span-2">
             <div>
               <h3 className="text-sm font-medium">Default Open Graph image</h3>
               <p className="text-xs text-muted-foreground">
@@ -299,6 +428,8 @@ export default function SiteConfigurationForm({
           </div>
         </div>
       </section>
+
+      <HeroSection value={hero} onChange={updateHero} />
 
       <section className="space-y-5 rounded-xl border bg-white p-5">
         <div>

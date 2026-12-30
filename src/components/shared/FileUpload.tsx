@@ -101,7 +101,7 @@ export default function FileUpload({
         if (isAdmin) {
           const result = await createUploadedFileAssetAction({
             key: uploaded.key,
-            url: uploaded.url,
+            url: uploaded.ufsUrl,
             name: uploaded.name,
             size: uploaded.size,
             type: uploaded.type,
@@ -130,7 +130,7 @@ export default function FileUpload({
         savedAssets.push({
           id: serverData.assetId,
           key: uploaded.key,
-          url: uploaded.url,
+          url: uploaded.ufsUrl,
           name: uploaded.name,
           size: uploaded.size,
           type: uploaded.type,

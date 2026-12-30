@@ -56,7 +56,6 @@ export default function SupportReceiptDialog({
   const [isReplacing, setIsReplacing] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-
   const [isSubmittingForm, setIsSubmittingForm] = useState(false);
 
   const isBusy = isSubmitting || isSubmittingForm || isUploading || isDeleting;
@@ -161,10 +160,12 @@ export default function SupportReceiptDialog({
 
   return (
     <AlertDialog open={isOpen} onOpenChange={handleOpenChange}>
-      <AlertDialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <AlertDialogContent className="max-h-[90vh] overflow-y-auto border border-[#C8C0B0] bg-[#F5F2EB] sm:max-w-lg">
         <AlertDialogHeader>
-          <AlertDialogTitle>Submit Support Receipt</AlertDialogTitle>
-          <AlertDialogDescription>
+          <AlertDialogTitle className="text-[#1D2D50]">
+            Submit Support Receipt
+          </AlertDialogTitle>
+          <AlertDialogDescription className="text-[#706B60]">
             Enter the amount you contributed and upload your payment receipt for
             verification.
           </AlertDialogDescription>
@@ -172,7 +173,7 @@ export default function SupportReceiptDialog({
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="support-amount">
+            <Label htmlFor="support-amount" className="text-[#25251F]">
               Contribution Amount ({currency})
             </Label>
             <Input
@@ -186,13 +187,16 @@ export default function SupportReceiptDialog({
               onChange={(event) => setAmount(event.target.value)}
               disabled={isBusy}
               required
+              className="border-[#C8C0B0] bg-white text-[#25251F] placeholder:text-[#817968] focus-visible:ring-[#1D2D50]"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="payment-reference">
+            <Label htmlFor="payment-reference" className="text-[#25251F]">
               Transaction Reference
-              <span className="ml-1 text-muted-foreground">(Optional)</span>
+              <span className="ml-1 font-normal text-[#817968]">
+                (Optional)
+              </span>
             </Label>
             <Input
               id="payment-reference"
@@ -201,13 +205,16 @@ export default function SupportReceiptDialog({
               onChange={(event) => setPaymentReference(event.target.value)}
               disabled={isBusy}
               maxLength={150}
+              className="border-[#C8C0B0] bg-white text-[#25251F] placeholder:text-[#817968] focus-visible:ring-[#1D2D50]"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="fan-note">
+            <Label htmlFor="fan-note" className="text-[#25251F]">
               Additional Note
-              <span className="ml-1 text-muted-foreground">(Optional)</span>
+              <span className="ml-1 font-normal text-[#817968]">
+                (Optional)
+              </span>
             </Label>
             <textarea
               id="fan-note"
@@ -217,28 +224,28 @@ export default function SupportReceiptDialog({
               maxLength={1000}
               rows={3}
               placeholder="Add any information about your payment..."
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-md border border-[#C8C0B0] bg-white px-3 py-2 text-sm text-[#25251F] outline-none placeholder:text-[#817968] focus-visible:ring-2 focus-visible:ring-[#1D2D50] disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
 
           <div className="space-y-2">
-            <Label>Payment Receipt</Label>
+            <Label className="text-[#25251F]">Payment Receipt</Label>
 
-            <div className="space-y-4 rounded-lg border border-dashed p-4">
+            <div className="space-y-4 rounded-lg border border-dashed border-[#C8C0B0] bg-[#E8E3D7]/50 p-4">
               {receipt && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
                     {receipt.type === "application/pdf" ? (
-                      <FileText className="size-8 shrink-0 text-primary" />
+                      <FileText className="size-8 shrink-0 text-[#1D2D50]" />
                     ) : (
-                      <FileImage className="size-8 shrink-0 text-primary" />
+                      <FileImage className="size-8 shrink-0 text-[#1D2D50]" />
                     )}
 
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">
+                      <p className="truncate text-sm font-medium text-[#25251F]">
                         {receipt.name}
                       </p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs text-[#817968]">
                         Receipt uploaded successfully
                       </p>
                     </div>
@@ -248,14 +255,14 @@ export default function SupportReceiptDialog({
                     <iframe
                       src={receipt.url}
                       title="Payment receipt PDF preview"
-                      className="h-80 w-full rounded-lg border bg-muted"
+                      className="h-80 w-full rounded-lg border border-[#C8C0B0] bg-white"
                     />
                   ) : (
                     <a
                       href={receipt.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block overflow-hidden rounded-lg border bg-muted"
+                      className="block overflow-hidden rounded-lg border border-[#C8C0B0] bg-white"
                     >
                       <img
                         src={receipt.url}
@@ -273,6 +280,7 @@ export default function SupportReceiptDialog({
                         size="sm"
                         disabled={isBusy}
                         onClick={handleChangeReceipt}
+                        className="border-[#C8C0B0] bg-[#F5F2EB] text-[#1D2D50] hover:bg-[#DCD5C6]"
                       >
                         <Upload className="mr-2 size-4" />
                         Change
@@ -284,7 +292,7 @@ export default function SupportReceiptDialog({
                         size="sm"
                         disabled={isBusy}
                         onClick={handleRemoveReceipt}
-                        className="text-destructive hover:text-destructive"
+                        className="border-[#C8C0B0] bg-[#F5F2EB] text-red-700 hover:bg-red-50 hover:text-red-800"
                       >
                         {isDeleting ? (
                           <Loader2 className="mr-2 size-4 animate-spin" />
@@ -300,15 +308,15 @@ export default function SupportReceiptDialog({
 
               {showUploader && (
                 <div className="flex flex-col items-center gap-3 text-center">
-                  <Upload className="size-8 text-muted-foreground" />
+                  <Upload className="size-8 text-[#817968]" />
 
                   <div>
-                    <p className="text-sm font-medium">
+                    <p className="text-sm font-medium text-[#1D2D50]">
                       {isReplacing
                         ? "Upload a replacement receipt"
                         : "Upload your payment receipt"}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-[#817968]">
                       JPG, PNG or PDF. Maximum size: 4MB.
                     </p>
                   </div>
@@ -349,8 +357,8 @@ export default function SupportReceiptDialog({
                     }}
                     appearance={{
                       button:
-                        "rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground",
-                      allowedContent: "text-xs text-muted-foreground",
+                        "rounded-md bg-[#1D2D50] px-4 py-2 text-sm font-medium text-[#F5F2EB] hover:bg-[#2A3D62]",
+                      allowedContent: "text-xs text-[#817968]",
                     }}
                   />
 
@@ -361,6 +369,7 @@ export default function SupportReceiptDialog({
                       size="sm"
                       disabled={isBusy}
                       onClick={handleCancelReplacement}
+                      className="text-[#706B60] hover:bg-[#DCD5C6] hover:text-[#1D2D50]"
                     >
                       <X className="mr-2 size-4" />
                       Cancel replacement
@@ -377,11 +386,16 @@ export default function SupportReceiptDialog({
               variant="outline"
               disabled={isBusy}
               onClick={() => handleOpenChange(false)}
+              className="border-[#C8C0B0] bg-transparent text-[#25251F] hover:bg-[#E8E3D7]"
             >
               Cancel
             </Button>
 
-            <Button type="submit" disabled={isBusy || !receipt || isReplacing}>
+            <Button
+              type="submit"
+              disabled={isBusy || !receipt || isReplacing}
+              className="bg-[#1D2D50] text-[#F5F2EB] hover:bg-[#2A3D62] disabled:opacity-50"
+            >
               {isSubmitting || isSubmittingForm ? (
                 <>
                   <Loader2 className="mr-2 size-4 animate-spin" />

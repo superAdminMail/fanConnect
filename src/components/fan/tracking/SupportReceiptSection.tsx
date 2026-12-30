@@ -56,16 +56,18 @@ export default function SupportReceiptSection({
 
   return (
     <>
-      <section className="mt-6 rounded-2xl border border-violet-100 bg-white p-6 shadow-sm sm:p-8">
+      <section className="mt-6 rounded-2xl border border-[#C8C0B0] bg-[#F5F2EB] p-6 shadow-sm sm:p-8">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#E8E3D7] text-[#1D2D50]">
               <ReceiptText className="size-5" />
             </div>
 
             <div>
-              <h2 className="font-bold">Submit payment receipt</h2>
-              <p className="mt-1 max-w-lg text-sm leading-6 text-gray-500">
+              <h2 className="font-bold text-[#1D2D50]">
+                Submit payment receipt
+              </h2>
+              <p className="mt-1 max-w-lg text-sm leading-6 text-[#706B60]">
                 {description}
               </p>
             </div>
@@ -78,7 +80,7 @@ export default function SupportReceiptSection({
             className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition ${
               isPending
                 ? "cursor-not-allowed bg-amber-50 text-amber-700"
-                : "bg-violet-600 text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+                : "bg-[#1D2D50] text-[#F5F2EB] hover:bg-[#2A3D62] disabled:cursor-not-allowed disabled:opacity-50"
             }`}
           >
             {isPending ? (

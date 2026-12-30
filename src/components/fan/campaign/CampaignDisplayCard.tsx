@@ -1,4 +1,4 @@
-import { CalendarDays, Clock, Gift, MapPin, Sparkles } from "lucide-react";
+import { CalendarDays, Clock, Gift, Sparkles } from "lucide-react";
 import type { CampaignTypeDto } from "@/src/lib/types/dto/campaign";
 
 type CampaignDisplayCardProps = {
@@ -19,7 +19,7 @@ function formatDate(date?: Date | string | null) {
 
   if (Number.isNaN(parsedDate.getTime())) return null;
 
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat("en-US", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -34,13 +34,13 @@ type DateItemProps = {
 function DateItem({ label, value }: DateItemProps) {
   return (
     <div className="flex items-start gap-3">
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted">
-        <CalendarDays className="size-4 text-muted-foreground" />
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#E8E3D7]">
+        <CalendarDays className="size-4 text-[#706B60]" />
       </div>
 
       <div className="min-w-0">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="mt-0.5 text-sm font-semibold">{value}</p>
+        <p className="public-muted-secondary text-xs">{label}</p>
+        <p className="public-text mt-0.5 text-sm font-semibold">{value}</p>
       </div>
     </div>
   );
@@ -64,16 +64,13 @@ export default function CampaignDisplayCard({
   const eventEndDate = formatDate(eventEndsAt);
 
   const hasRegistrationDates = registrationStartDate || registrationEndDate;
-
   const hasEventDates = eventStartDate || eventEndDate;
 
   return (
-    <section className="overflow-hidden rounded-3xl border bg-card shadow-lg shadow-black/[0.03]">
+    <section className="public-card overflow-hidden shadow-sm">
       <div
         className={`relative overflow-hidden ${
-          isGiveaway
-            ? "bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-background"
-            : "bg-gradient-to-br from-primary/15 via-primary/5 to-background"
+          isGiveaway ? "bg-[#E8E3D7]" : "bg-[#DCD5C6]"
         }`}
       >
         {coverImageUrl ? (
@@ -84,14 +81,14 @@ export default function CampaignDisplayCard({
               className="size-full object-cover"
             />
 
-            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
 
             <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6">
               <div
-                className={`mb-3 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold backdrop-blur-md ${
+                className={`mb-3 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${
                   isGiveaway
-                    ? "bg-amber-500/90 text-white"
-                    : "bg-primary/90 text-primary-foreground"
+                    ? "bg-[#E8E3D7] text-[#25251F]"
+                    : "bg-[#1D2D50] text-white"
                 }`}
               >
                 {isGiveaway ? (
@@ -113,8 +110,8 @@ export default function CampaignDisplayCard({
               <div
                 className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold ${
                   isGiveaway
-                    ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
-                    : "bg-primary/10 text-primary"
+                    ? "bg-[#E8E3D7] text-[#706B60]"
+                    : "bg-[#1D2D50]/10 text-[#1D2D50]"
                 }`}
               >
                 {isGiveaway ? (
@@ -125,34 +122,32 @@ export default function CampaignDisplayCard({
                 {isGiveaway ? "Exclusive giveaway" : "Featured event"}
               </div>
 
-              {isGiveaway && <Sparkles className="size-6 text-amber-500/70" />}
+              {isGiveaway && <Sparkles className="size-6 text-[#817968]" />}
             </div>
 
             <div className="relative z-10 mt-8">
               <p
                 className={`mb-2 text-xs font-bold uppercase tracking-[0.18em] ${
-                  isGiveaway
-                    ? "text-amber-700 dark:text-amber-400"
-                    : "text-primary"
+                  isGiveaway ? "text-[#706B60]" : "text-[#1D2D50]"
                 }`}
               >
                 {isGiveaway ? "Your chance to win" : "You're invited"}
               </p>
 
-              <h2 className="max-w-xl text-2xl font-extrabold tracking-tight sm:text-3xl">
+              <h2 className="public-heading max-w-xl text-2xl font-extrabold tracking-tight sm:text-3xl">
                 {title}
               </h2>
             </div>
 
             <div
               className={`absolute -bottom-16 -right-8 flex size-56 items-center justify-center rounded-full ${
-                isGiveaway ? "bg-amber-500/10" : "bg-primary/10"
+                isGiveaway ? "bg-[#C8C0B0]/30" : "bg-[#1D2D50]/5"
               }`}
             >
               {isGiveaway ? (
-                <Gift className="size-24 text-amber-500/20" />
+                <Gift className="size-24 text-[#817968]/30" />
               ) : (
-                <CalendarDays className="size-24 text-primary/20" />
+                <CalendarDays className="size-24 text-[#1D2D50]/10" />
               )}
             </div>
           </div>
@@ -162,21 +157,21 @@ export default function CampaignDisplayCard({
       <div className="space-y-6 p-5 sm:p-7">
         {description && (
           <div className="space-y-2">
-            <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+            <p className="public-muted-secondary text-xs font-bold uppercase tracking-widest">
               About this {isGiveaway ? "giveaway" : "event"}
             </p>
 
-            <p className="whitespace-pre-line text-sm leading-7 text-muted-foreground">
+            <p className="public-description whitespace-pre-line text-sm leading-7">
               {description}
             </p>
           </div>
         )}
 
         {hasRegistrationDates && (
-          <div className="rounded-2xl border bg-muted/30 p-4 sm:p-5">
+          <div className="public-panel p-4 sm:p-5">
             <div className="mb-4 flex items-center gap-2">
-              <Clock className="size-4 text-primary" />
-              <h3 className="text-sm font-bold">
+              <Clock className="size-4 text-[#1D2D50]" />
+              <h3 className="public-heading text-sm font-bold">
                 {isGiveaway ? "Entry period" : "Registration period"}
               </h3>
             </div>
@@ -200,10 +195,12 @@ export default function CampaignDisplayCard({
         )}
 
         {!isGiveaway && hasEventDates && (
-          <div className="rounded-2xl border border-primary/20 bg-primary/[0.03] p-4 sm:p-5">
+          <div className="rounded-xl border border-[#1D2D50]/15 bg-[#1D2D50]/[0.03] p-4 sm:p-5">
             <div className="mb-4 flex items-center gap-2">
-              <CalendarDays className="size-4 text-primary" />
-              <h3 className="text-sm font-bold">Event schedule</h3>
+              <CalendarDays className="size-4 text-[#1D2D50]" />
+              <h3 className="public-heading text-sm font-bold">
+                Event schedule
+              </h3>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">

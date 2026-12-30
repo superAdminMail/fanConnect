@@ -29,11 +29,11 @@ export default function TrackingHeader({
   }
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-      <div className="border-b border-gray-100 p-6 sm:p-8">
+    <section className="public-card overflow-hidden rounded-2xl shadow-sm">
+      <div className="border-b border-[#DCD5C6] p-6 sm:p-8">
         <Link
           href="/"
-          className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-violet-600"
+          className="public-muted-secondary mb-8 inline-flex items-center gap-2 text-sm font-medium transition hover:text-[#1D2D50]"
         >
           <ArrowLeft className="size-4" />
           Back to home
@@ -41,15 +41,15 @@ export default function TrackingHeader({
 
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-violet-600">
+            <p className="public-muted-secondary text-xs font-bold uppercase tracking-widest">
               Registration tracking
             </p>
 
-            <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
+            <h1 className="public-heading mt-2 text-2xl font-bold sm:text-3xl">
               Hello, {firstName}
             </h1>
 
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="public-description mt-2 text-sm">
               Here&apos;s the latest update on your{" "}
               {isGiveaway ? "giveaway" : "event"} registration.
             </p>
@@ -58,20 +58,20 @@ export default function TrackingHeader({
           <StatusBadge status={status} />
         </div>
 
-        <div className="mt-6 rounded-xl bg-gray-50 p-4">
-          <p className="text-xs font-medium text-gray-500">
+        <div className="public-panel mt-6 rounded-xl p-4">
+          <p className="public-muted text-xs font-medium">
             Your reference number
           </p>
 
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-            <p className="font-mono text-lg font-bold tracking-wide">
+            <p className="font-mono text-lg font-bold tracking-wide text-[#1D2D50]">
               {referenceCode}
             </p>
 
             <button
               type="button"
               onClick={copyReference}
-              className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold transition hover:bg-gray-100"
+              className="public-button-secondary inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition"
             >
               <Copy className="size-3.5" />
               Copy

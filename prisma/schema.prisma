@@ -1,5 +1,5 @@
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js"
   output   = "../src/generated/prisma"
 }
 
@@ -116,6 +116,31 @@ model SiteConfiguration {
   siteLogoFileAssetId String?    @unique
   siteLogoFileAsset   FileAsset? @relation("SiteConfigurationLogo", fields: [siteLogoFileAssetId], references: [id], onDelete: SetNull)
 
+  siteLogoDarkBackgroundFileAssetId String?    @unique
+  siteLogoDarkBackgroundFileAsset   FileAsset? @relation("SiteConfigurationDarkBackgroundLogo", fields: [siteLogoDarkBackgroundFileAssetId], references: [id], onDelete: SetNull)
+
+  heroEnabled Boolean @default(true)
+
+  heroEyebrow     String?
+  heroTitle       String?
+  heroDescription String?
+
+  heroDesktopImageFileAssetId String?
+  heroDesktopImageFileAsset   FileAsset? @relation("SiteConfigurationHeroDesktop", fields: [heroDesktopImageFileAssetId], references: [id], onDelete: SetNull)
+
+  heroMobileImageFileAssetId String?
+  heroMobileImageFileAsset   FileAsset? @relation("SiteConfigurationHeroMobile", fields: [heroMobileImageFileAssetId], references: [id], onDelete: SetNull)
+
+  heroPrimaryButtonText String?
+  heroPrimaryButtonLink String?
+
+  heroSecondaryButtonText String?
+  heroSecondaryButtonLink String?
+
+  heroOverlayOpacity Int @default(45)
+
+  heroTextAlignment HeroTextAlignment @default(LEFT)
+
   socialTitle       String?
   socialDescription String?
   twitterHandle     String?
@@ -132,6 +157,8 @@ model SiteConfiguration {
   updatedAt DateTime @updatedAt
 
   @@index([defaultOgImageFileAssetId])
+  @@index([heroDesktopImageFileAssetId])
+  @@index([heroMobileImageFileAssetId])
   @@map("site_configuration")
 }
 
@@ -153,8 +180,9 @@ model FileAsset {
   uploadedById String?
   uploadedBy   User?   @relation("FileUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
 
-  siteLogoConfiguration        SiteConfiguration?  @relation("SiteConfigurationLogo")
-  defaultOgImageConfigurations SiteConfiguration[] @relation("SiteConfigurationDefaultOgImage")
+  siteLogoConfiguration               SiteConfiguration?  @relation("SiteConfigurationLogo")
+  siteLogoDarkBackgroundConfiguration SiteConfiguration?  @relation("SiteConfigurationDarkBackgroundLogo")
+  defaultOgImageConfigurations        SiteConfiguration[] @relation("SiteConfigurationDefaultOgImage")
 
   campaignOgImages Campaign[] @relation("CampaignOgImage")
 
@@ -173,6 +201,9 @@ model FileAsset {
   instructionResponseAttachments InstructionResponseFile[]
 
   profileAvatarUser User? @relation("UserProfileAvatar")
+
+  heroDesktopConfigurations SiteConfiguration[] @relation("SiteConfigurationHeroDesktop")
+  heroMobileConfigurations  SiteConfiguration[] @relation("SiteConfigurationHeroMobile")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1092,4 +1123,10 @@ enum InstructionResponseStatus {
 enum InstructionMode {
   INFORMATIONAL
   REQUIRES_RESPONSE
+}
+
+enum HeroTextAlignment {
+  LEFT
+  CENTER
+  RIGHT
 }

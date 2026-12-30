@@ -1,27 +1,14 @@
-import ReferenceLookupForm from "@/src/components/fan/reference/ReferenceLookupForm";
+import HeroSection from "@/src/components/public/home/HeroSection";
+import TourSection from "@/src/components/public/home/TourSection";
+import { getPublicSiteConfigurations } from "@/src/lib/services/site-configurations/get-public-site-configurations";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const configuration = await getPublicSiteConfigurations();
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F7F8FC] px-5 py-12 text-[#171827] sm:px-8">
-      <section className="w-full max-w-xl space-y-8">
-        <div className="space-y-3 text-center">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Welcome!
-          </h1>
-
-          <p className="mx-auto max-w-md text-sm leading-6 text-muted-foreground sm:text-base">
-            Already registered for a campaign? Enter your reference number below
-            to check your registration status and updates.
-          </p>
-        </div>
-
-        <ReferenceLookupForm />
-
-        <p className="text-center text-sm text-muted-foreground">
-          Looking to participate in a campaign? Open the registration link
-          shared with you to get started.
-        </p>
-      </section>
-    </main>
+    <div className="public-theme min-h-screen">
+      <HeroSection hero={configuration.hero} />
+      <TourSection id="tour" />
+    </div>
   );
 }

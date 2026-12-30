@@ -57,17 +57,9 @@ export type SocialLink = {
 
 export const PUBLIC_NAV_LINKS: PublicNavLink[] = [
   {
-    name: "Home",
-    href: "/",
+    name: "tour",
+    href: "/#tour",
   },
-  // {
-  //   name: "Giveaways",
-  //   href: "/giveaways",
-  // },
-  // {
-  //   name: "Track Registration",
-  //   href: "/track",
-  // },
 ];
 
 export const FOOTER_LINK_GROUPS: FooterLinkGroup[] = [

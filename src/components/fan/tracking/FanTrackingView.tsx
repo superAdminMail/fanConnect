@@ -30,8 +30,8 @@ export default function FanTrackingView({
   const event = submission.campaign.event;
 
   return (
-    <main className="min-h-screen bg-[#F7F8FC] px-5 py-10 text-[#171827] sm:px-8">
-      <div className="mx-auto max-w-4xl">
+    <main className="public-theme public-page min-h-screen px-5 py-26 sm:px-8">
+      <div className="mx-auto max-w-4xl public-card px-6 py-5">
         <TrackingHeader
           firstName={submission.fan.firstName}
           referenceCode={submission.referenceCode}
@@ -39,7 +39,7 @@ export default function FanTrackingView({
           isGiveaway={isGiveaway}
         />
 
-        <div className="mt-6 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <div className="public-surface mt-6 overflow-hidden rounded-2xl border border-[#C8C0B0] shadow-sm">
           <CampaignOverview
             type={submission.campaign.type}
             title={submission.campaign.title}
@@ -74,7 +74,7 @@ export default function FanTrackingView({
           statusHistory={submission.statusHistory}
         />
 
-        {isGiveaway && (
+        {submission.instructions.length > 0 && (
           <InstructionsSection
             instructions={submission.instructions}
             referenceCode={submission.referenceCode}
@@ -85,7 +85,7 @@ export default function FanTrackingView({
           <WinningPrizesSection prizes={submission.prizes} />
         )}
 
-        <p className="mt-8 text-center text-xs leading-6 text-gray-400">
+        <p className="public-muted-secondary mt-8 text-center text-xs leading-6">
           Your registration information is private. Keep your reference number
           safe so you can return to this page.
         </p>

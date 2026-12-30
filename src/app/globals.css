@@ -2,14 +2,19 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@source "../node_modules/@uploadthing/react/dist";
+
+@import "uploadthing/tw/v4";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-jost);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-jost);
+
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -18,15 +23,18 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
+
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
+
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -39,6 +47,7 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -48,86 +57,278 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* ---------------------------------------
+   Global theme variables
+---------------------------------------- */
+
 :root {
+  color-scheme: light;
+
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+
+  --card: #f5f2eb;
+  --card-foreground: #25251f;
+
+  --popover: #f5f2eb;
+  --popover-foreground: #25251f;
+
+  --primary: #e8e3d7;
+  --primary-foreground: #25251f;
+
+  --secondary: #dcd5c6;
+  --secondary-foreground: #25251f;
+
+  --muted: #ded8cb;
+  --muted-foreground: #706b60;
+
+  --accent: #dcd5c6;
+  --accent-foreground: #25251f;
+
+  --destructive: #b42318;
+
+  --border: #c8c0b0;
+  --input: #c8c0b0;
+  --ring: #817968;
+
+  --chart-1: #25251f;
+  --chart-2: #706b60;
+  --chart-3: #a69d8d;
+  --chart-4: #c8c0b0;
+  --chart-5: #ded8cb;
+
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+
+  --sidebar: #e8e3d7;
+  --sidebar-foreground: #25251f;
+  --sidebar-primary: #25251f;
+  --sidebar-primary-foreground: #e8e3d7;
+  --sidebar-accent: #dcd5c6;
+  --sidebar-accent-foreground: #25251f;
+  --sidebar-border: #c8c0b0;
+  --sidebar-ring: #817968;
+
+  /* Public website palette */
+  --public-navy: #1d2d50;
+  --public-ivory: #e8e3d7;
+  --public-cream: #f5f2eb;
+  --public-sand: #dcd5c6;
+  --public-charcoal: #25251f;
+  --public-muted: #706b60;
+  --public-muted-secondary: #817968;
+  --public-border: #c8c0b0;
 }
 
 .dark {
+  color-scheme: dark;
+
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
+
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
+
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+
+  --primary: #e8e3d7;
+  --primary-foreground: #25251f;
+
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
+
   --muted: oklch(0.269 0 0);
   --muted-foreground: oklch(0.708 0 0);
+
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
+
   --destructive: oklch(0.704 0.191 22.216);
+
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
+
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
+
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-primary: #e8e3d7;
+  --sidebar-primary-foreground: #25251f;
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* ---------------------------------------
+   Base styles
+---------------------------------------- */
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
   }
 }
+
+/* ---------------------------------------
+   Public pages theme
+   Apply public-theme to campaign, event,
+   registration and tracking page wrappers.
+---------------------------------------- */
+
+.public-theme {
+  background-color: var(--public-cream);
+  color: var(--public-charcoal);
+  min-height: 100%;
+  font-family: var(--font-jost), sans-serif;
+}
+
+/* Page backgrounds */
+
+.public-theme .public-page {
+  background-color: var(--public-cream);
+}
+
+.public-theme .public-surface {
+  background-color: #ffffff;
+}
+
+.public-theme .public-card {
+  background-color: #ffffff;
+  border: 1px solid var(--public-border);
+  border-radius: var(--radius);
+}
+
+.public-theme .public-panel {
+  background-color: var(--public-ivory);
+  border: 1px solid var(--public-sand);
+  border-radius: var(--radius);
+}
+
+/* Typography */
+
+.public-theme h1,
+.public-theme h2,
+.public-theme h3,
+.public-theme h4,
+.public-theme h5,
+.public-theme h6,
+.public-theme .public-heading {
+  color: var(--public-navy);
+  font-weight: 700;
+}
+
+.public-theme p,
+.public-theme .public-description {
+  color: var(--public-muted);
+}
+
+.public-theme .public-text {
+  color: var(--public-charcoal);
+}
+
+.public-theme .public-muted {
+  color: var(--public-muted);
+}
+
+.public-theme .public-muted-secondary {
+  color: var(--public-muted-secondary);
+}
+
+/* Borders and dividers */
+
+.public-theme .public-border {
+  border-color: var(--public-border);
+}
+
+.public-theme .public-divider {
+  border-color: var(--public-sand);
+}
+
+.public-theme hr {
+  border-color: var(--public-sand);
+}
+
+/* Primary buttons */
+
+.public-theme .public-button {
+  background-color: var(--public-navy);
+  color: var(--public-ivory);
+  border: 1px solid var(--public-navy);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    opacity 200ms ease;
+}
+
+.public-theme .public-button:hover {
+  background-color: #152440;
+  border-color: #152440;
+}
+
+/* Secondary buttons */
+
+.public-theme .public-button-secondary {
+  background-color: var(--public-ivory);
+  color: var(--public-navy);
+  border: 1px solid var(--public-sand);
+  transition: background-color 200ms ease;
+}
+
+.public-theme .public-button-secondary:hover {
+  background-color: var(--public-sand);
+}
+
+/* Form controls */
+
+.public-theme input,
+.public-theme textarea,
+.public-theme select {
+  background-color: #ffffff;
+  color: var(--public-charcoal);
+  border-color: var(--public-sand);
+}
+
+.public-theme input::placeholder,
+.public-theme textarea::placeholder {
+  color: var(--public-muted-secondary);
+}
+
+.public-theme input:focus,
+.public-theme textarea:focus,
+.public-theme select:focus {
+  border-color: var(--public-navy);
+  outline-color: var(--public-navy);
+}
+
+/* Links */
+
+.public-theme .public-link {
+  color: var(--public-navy);
+  transition: opacity 200ms ease;
+}
+
+.public-theme .public-link:hover {
+  opacity: 0.75;
+}
+
+/* ---------------------------------------
+   Skeleton animation
+---------------------------------------- */
 
 @keyframes skeleton-shimmer {
   100% {
@@ -163,4 +364,37 @@
     rgb(255 255 255 / 10%),
     transparent
   );
+}
+
+/* ---------------------------------------
+   Homepage hero
+   Kept independent of public-theme.
+---------------------------------------- */
+
+.home-hero {
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)),
+    var(--hero-desktop-image);
+
+  background-position: center;
+  background-size: cover;
+}
+
+@media (max-width: 767px) {
+  .home-hero {
+    background-image:
+      linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+      var(--hero-mobile-image);
+
+    background-position: center;
+  }
+}
+
+/* ---------------------------------------
+   Text selection
+---------------------------------------- */
+
+::selection {
+  background-color: var(--public-sand);
+  color: var(--public-navy);
 }

@@ -98,7 +98,7 @@ export const ourFileRouter = {
           mimeType: file.type,
           size: file.size,
           storageKey: file.key,
-          url: file.url,
+          url: file.ufsUrl,
           provider: "UPLOADTHING",
           uploadedById: null,
         },

@@ -11,6 +11,7 @@ import type { ImagePreviewProps } from "./tracking-shared";
 import SupportReceiptSection from "./SupportReceiptSection";
 import SupportContributionThankYou from "./SupportContributionThankYou";
 import type { SupportReceiptSubmission } from "./SupportReceiptDialog";
+import SupporterBenefitsSection from "./SupporterBenefitsSection";
 
 export type EventSupport = {
   enabled: boolean;
@@ -104,17 +105,17 @@ export default function EventSupportSection({
     : [];
 
   return (
-    <section className="mt-6 rounded-2xl border border-violet-100 bg-white p-6 shadow-sm sm:p-8">
+    <section className="public-card mt-6 rounded-2xl border border-[#DCD5C6] p-6 shadow-sm sm:p-8">
       <div className="flex items-center gap-3">
-        <div className="flex size-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1D2D50] text-white">
           <HeartHandshake className="size-5" />
         </div>
 
         <div>
-          <h2 className="font-bold">
+          <h2 className="public-heading font-bold">
             {hasApprovedPayment ? "Your event support" : "Support this event"}
           </h2>
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="public-description mt-1 text-xs">
             {hasApprovedPayment
               ? "Your contribution has been confirmed."
               : "Payment information assigned to your registration."}
@@ -122,13 +123,13 @@ export default function EventSupportSection({
         </div>
       </div>
 
-      {!hasApprovedPayment && support.description ? (
-        <p className="mt-5 text-sm leading-6 text-gray-600">
+      {!hasApprovedPayment && support.description && (
+        <p className="public-description mt-5 text-sm leading-6">
           {support.description}
         </p>
-      ) : (
-        <></>
       )}
+
+      <SupporterBenefitsSection />
 
       {hasApprovedPayment && approvedPayment ? (
         <div className="mt-6">
@@ -141,14 +142,14 @@ export default function EventSupportSection({
       ) : (
         <>
           {support.suggestedAmount !== null && (
-            <div className="mt-4 rounded-xl bg-gray-50 p-4">
-              <p className="text-xs font-medium text-gray-500">
+            <div className="mt-5 rounded-xl border border-[#DCD5C6] bg-[#F5F2EB] p-5">
+              <p className="public-muted-secondary text-xs font-semibold uppercase tracking-wider">
                 Minimum contribution
               </p>
-              <p className="mt-1 text-xl font-bold">
+              <p className="public-heading mt-2 text-2xl font-bold">
                 {formatAmount(support.suggestedAmount)}
               </p>
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="public-description mt-1 text-xs">
                 You may contribute this amount or more.
               </p>
             </div>
@@ -156,57 +157,65 @@ export default function EventSupportSection({
 
           {!isApproved ? (
             <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
-              <p className="font-semibold text-amber-800">
+              <p className="font-semibold text-amber-900">
                 Awaiting registration approval
               </p>
-              <p className="mt-1 text-sm leading-6 text-amber-700">
+              <p className="mt-1 text-sm leading-6 text-amber-800">
                 Your registration must be approved before payment details can be
                 assigned and displayed here.
               </p>
             </div>
           ) : !paymentMethodAssignment ? (
-            <div className="mt-6 rounded-xl bg-gray-50 p-4">
-              <p className="font-semibold text-gray-700">
+            <div className="mt-6 rounded-xl border border-[#DCD5C6] bg-[#F5F2EB] p-4">
+              <p className="public-heading font-semibold">
                 Payment method not yet assigned
               </p>
-              <p className="mt-1 text-sm leading-6 text-gray-500">
+              <p className="public-description mt-1 text-sm leading-6">
                 Your registration has been approved. The event organiser has not
                 assigned a payment destination to your registration yet. Please
                 check back later.
               </p>
             </div>
           ) : bankAccount ? (
-            <div className="mt-7">
+            <div className="mt-7 border-t border-[#DCD5C6] pt-6">
               <div className="flex items-center gap-2">
-                <Building2 className="size-5 text-violet-600" />
-                <h3 className="font-semibold">Bank transfer</h3>
+                <Building2 className="size-5 text-[#1D2D50]" />
+                <h3 className="public-heading font-semibold">Bank transfer</h3>
               </div>
 
-              <div className="mt-4 rounded-xl border border-gray-200 p-4">
+              <div className="mt-4 rounded-xl border border-[#DCD5C6] bg-white p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="font-semibold">{bankAccount.displayName}</h4>
-                  <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600">
+                  <h4 className="public-text font-semibold">
+                    {bankAccount.displayName}
+                  </h4>
+                  <span className="rounded-full bg-[#E8E3D7] px-3 py-1 text-xs font-semibold text-[#1D2D50]">
                     {bankAccount.currency}
                   </span>
                 </div>
 
-                <div className="mt-4 space-y-3 text-sm">
-                  <div>
-                    <p className="text-xs text-gray-400">Bank name</p>
-                    <p className="mt-1 font-medium">{bankAccount.bankName}</p>
+                <div className="mt-5 divide-y divide-[#E8E3D7] text-sm">
+                  <div className="pb-4">
+                    <p className="public-muted-secondary text-xs">Bank name</p>
+                    <p className="public-text mt-1 font-medium">
+                      {bankAccount.bankName}
+                    </p>
                   </div>
 
-                  <div>
-                    <p className="text-xs text-gray-400">Account name</p>
-                    <p className="mt-1 font-medium">
+                  <div className="py-4">
+                    <p className="public-muted-secondary text-xs">
+                      Account name
+                    </p>
+                    <p className="public-text mt-1 font-medium">
                       {bankAccount.accountName}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center justify-between gap-3 py-4">
                     <div className="min-w-0">
-                      <p className="text-xs text-gray-400">Account number</p>
-                      <p className="mt-1 break-all font-mono font-semibold">
+                      <p className="public-muted-secondary text-xs">
+                        Account number
+                      </p>
+                      <p className="public-text mt-2 break-all rounded-lg bg-[#F5F2EB] px-3 py-2 font-mono font-semibold tracking-wide">
                         {bankAccount.accountNumber}
                       </p>
                     </div>
@@ -216,7 +225,7 @@ export default function EventSupportSection({
                       onClick={() =>
                         copyValue(bankAccount.accountNumber, "Account number")
                       }
-                      className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold transition hover:bg-gray-50"
+                      className="public-button-secondary inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition"
                     >
                       <Copy className="size-3.5" />
                       Copy
@@ -224,26 +233,28 @@ export default function EventSupportSection({
                   </div>
 
                   {bankAccount.country && (
-                    <div>
-                      <p className="text-xs text-gray-400">Country</p>
-                      <p className="mt-1">{bankAccount.country}</p>
+                    <div className="py-4">
+                      <p className="public-muted-secondary text-xs">Country</p>
+                      <p className="public-text mt-1">{bankAccount.country}</p>
                     </div>
                   )}
 
                   {additionalBankDetails.map(([label, value]) => (
-                    <div key={label}>
-                      <p className="text-xs text-gray-400">{label}</p>
-                      <p className="mt-1 break-words font-medium">{value}</p>
+                    <div key={label} className="py-4">
+                      <p className="public-muted-secondary text-xs">{label}</p>
+                      <p className="public-text mt-1 break-words font-medium">
+                        {value}
+                      </p>
                     </div>
                   ))}
                 </div>
 
                 {bankAccount.instructions && (
-                  <div className="mt-4 rounded-lg bg-gray-50 p-3">
-                    <p className="text-xs font-semibold text-gray-600">
+                  <div className="mt-4 rounded-lg bg-[#F5F2EB] p-4">
+                    <p className="public-text text-xs font-semibold">
                       Transfer instructions
                     </p>
-                    <p className="mt-1 whitespace-pre-line text-sm leading-6 text-gray-500">
+                    <p className="public-description mt-2 whitespace-pre-line text-sm leading-6">
                       {bankAccount.instructions}
                     </p>
                   </div>
@@ -251,37 +262,43 @@ export default function EventSupportSection({
               </div>
             </div>
           ) : cryptoWallet ? (
-            <div className="mt-7">
+            <div className="mt-7 border-t border-[#DCD5C6] pt-6">
               <div className="flex items-center gap-2">
-                <Wallet className="size-5 text-violet-600" />
-                <h3 className="font-semibold">Cryptocurrency</h3>
+                <Wallet className="size-5 text-[#1D2D50]" />
+                <h3 className="public-heading font-semibold">Cryptocurrency</h3>
               </div>
 
-              <div className="mt-4 rounded-xl border border-gray-200 p-4">
+              <div className="mt-4 rounded-xl border border-[#DCD5C6] bg-white p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="font-semibold">{cryptoWallet.displayName}</h4>
-                  <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
+                  <h4 className="public-text font-semibold">
+                    {cryptoWallet.displayName}
+                  </h4>
+                  <span className="rounded-full bg-[#E8E3D7] px-3 py-1 text-xs font-semibold text-[#1D2D50]">
                     {cryptoWallet.coinSymbol}
                   </span>
                 </div>
 
-                <div className="mt-4 space-y-3 text-sm">
+                <div className="mt-5 space-y-4 text-sm">
                   <div>
-                    <p className="text-xs text-gray-400">Coin</p>
-                    <p className="mt-1 font-medium">
+                    <p className="public-muted-secondary text-xs">Coin</p>
+                    <p className="public-text mt-1 font-medium">
                       {cryptoWallet.coinName} ({cryptoWallet.coinSymbol})
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-xs text-gray-400">Network</p>
-                    <p className="mt-1 font-medium">{cryptoWallet.network}</p>
+                    <p className="public-muted-secondary text-xs">Network</p>
+                    <p className="public-text mt-1 font-medium">
+                      {cryptoWallet.network}
+                    </p>
                   </div>
 
                   <div>
-                    <p className="text-xs text-gray-400">Wallet address</p>
+                    <p className="public-muted-secondary text-xs">
+                      Wallet address
+                    </p>
                     <div className="mt-2 flex items-start gap-2">
-                      <p className="min-w-0 flex-1 break-all rounded-lg bg-gray-50 p-3 font-mono text-xs leading-6">
+                      <p className="public-text min-w-0 flex-1 break-all rounded-lg bg-[#F5F2EB] p-3 font-mono text-xs leading-6">
                         {cryptoWallet.walletAddress}
                       </p>
 
@@ -293,7 +310,7 @@ export default function EventSupportSection({
                             "Wallet address",
                           )
                         }
-                        className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold transition hover:bg-gray-50"
+                        className="public-button-secondary inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition"
                       >
                         <Copy className="size-3.5" />
                         Copy
@@ -303,22 +320,22 @@ export default function EventSupportSection({
                 </div>
 
                 {cryptoWallet.qrCode && (
-                  <div className="mt-4">
-                    <p className="mb-2 text-xs font-medium text-gray-500">
+                  <div className="mt-5 border-t border-[#E8E3D7] pt-5">
+                    <p className="public-muted mb-3 text-xs font-medium">
                       Scan QR code to access wallet address
                     </p>
 
                     <button
                       type="button"
                       onClick={() => onPreview(cryptoWallet.qrCode!)}
-                      className="rounded-xl border border-gray-200 bg-white p-3 transition hover:border-violet-300"
+                      className="rounded-xl border border-[#DCD5C6] bg-[#F5F2EB] p-3 transition hover:border-[#1D2D50]"
                     >
                       <img
                         src={cryptoWallet.qrCode.url}
                         alt={`${cryptoWallet.coinSymbol} wallet QR code`}
                         className="size-40 object-contain"
                       />
-                      <span className="mt-2 block text-xs font-medium text-violet-600">
+                      <span className="public-heading mt-2 block text-xs font-medium">
                         View QR code
                       </span>
                     </button>
@@ -326,11 +343,11 @@ export default function EventSupportSection({
                 )}
 
                 {cryptoWallet.instructions && (
-                  <div className="mt-4 rounded-lg bg-gray-50 p-3">
-                    <p className="text-xs font-semibold text-gray-600">
+                  <div className="mt-4 rounded-lg bg-[#F5F2EB] p-4">
+                    <p className="public-text text-xs font-semibold">
                       Payment instructions
                     </p>
-                    <p className="mt-1 whitespace-pre-line text-sm leading-6 text-gray-500">
+                    <p className="public-description mt-2 whitespace-pre-line text-sm leading-6">
                       {cryptoWallet.instructions}
                     </p>
                   </div>
@@ -348,7 +365,7 @@ export default function EventSupportSection({
             />
           )}
 
-          <p className="mt-6 text-xs leading-5 text-gray-400">
+          <p className="public-muted-secondary mt-6 text-xs leading-5">
             Always verify the payment currency, bank details, cryptocurrency and
             network before making a transfer. Cryptocurrency transactions sent
             through the wrong network may not be recoverable.

@@ -3,19 +3,21 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
-import Navbar from "./Navbar";
-import Footer from "./Footer";
+import Navbar from "../../layout/Navbar";
+import Footer from "../../layout/Footer";
 
 type PublicSiteChromeProps = {
   children: ReactNode;
   siteName: string;
   logoUrl: string | null;
+  darkBackgroundLogoUrl: string | null;
 };
 
 export default function PublicSiteChrome({
   children,
   siteName,
   logoUrl,
+  darkBackgroundLogoUrl,
 }: PublicSiteChromeProps) {
   const pathname = usePathname();
 
@@ -27,11 +29,19 @@ export default function PublicSiteChrome({
     return <>{children}</>;
   }
 
+  const isHomepage = pathname === "/";
+
+  const selectedLogoUrl = isHomepage
+    ? logoUrl || darkBackgroundLogoUrl
+    : darkBackgroundLogoUrl || logoUrl;
+
   return (
-    <>
-      <Navbar siteName={siteName} logoUrl={logoUrl} />
-      {children}
+    <div className="relative isolate flex min-h-screen flex-col">
+      <Navbar siteName={siteName} logoUrl={selectedLogoUrl} transparent />
+
+      <div className="flex flex-1 flex-col">{children}</div>
+
       <Footer />
-    </>
+    </div>
   );
 }

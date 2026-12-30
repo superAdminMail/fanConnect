@@ -2,28 +2,56 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Menu, X, Search, LogOut } from "lucide-react";
+import { Menu, Search, LogOut, ChevronRight } from "lucide-react";
+
 import { PUBLIC_NAV_LINKS } from "../constants/navigation";
 import { signOut, useSession } from "@/src/lib/auth-client";
+
+import { Button } from "@/src/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "../ui/sheet";
+import { Separator } from "../ui/separator";
+import { useEffect, useState } from "react";
 
 type NavbarProps = {
   siteName?: string;
   logoUrl?: string | null;
+  transparent?: boolean;
 };
 
 export default function Navbar({
-  siteName = "FanConnect",
+  siteName = "",
   logoUrl,
+  transparent = true,
 }: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
+
+  const [hash, setHash] = useState("");
+
+  const isHomePage = pathname === "/";
+  const navTextColor = isHomePage ? "text-[#E8E3D7]" : "text-[#1D2D50]";
+
+  useEffect(() => {
+    const updateHash = () => setHash(window.location.hash);
+
+    updateHash();
+
+    window.addEventListener("hashchange", updateHash);
+
+    return () => window.removeEventListener("hashchange", updateHash);
+  }, []);
 
   const { data: session, isPending } = useSession();
 
   const isAuthenticated = Boolean(session);
+  const displayName = siteName.trim() || "Home";
 
   const signOutMutation = useMutation({
     mutationFn: async () => {
@@ -34,7 +62,6 @@ export default function Navbar({
       }
     },
     onSuccess: () => {
-      setIsOpen(false);
       router.replace("/");
       router.refresh();
     },
@@ -43,7 +70,14 @@ export default function Navbar({
   const isSigningOut = signOutMutation.isPending;
 
   const isActive = (href: string) => {
+    if (href.includes("#")) {
+      const [path, section] = href.split("#");
+
+      return pathname === (path || "/") && hash === `#${section}`;
+    }
+
     if (href === "/") return pathname === "/";
+
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
@@ -51,119 +85,184 @@ export default function Navbar({
     signOutMutation.mutate();
   };
 
+  const headerClassName = transparent
+    ? "absolute inset-x-0 top-0 z-50 w-full bg-transparent"
+    : "sticky top-0 z-50 w-full border-b border-[#C8C0B0] bg-[#E8E3D7]/95 backdrop-blur supports-[backdrop-filter]:bg-[#E8E3D7]/85";
+
+  const navLinkClassName = (active: boolean) =>
+    `relative px-3 py-2 text-3xl font-bold ${navTextColor} transition-all duration-300 hover:opacity-60 ${
+      active ? "opacity-100" : "opacity-100"
+    }`;
+
+  const Logo = ({ mobile = false }: { mobile?: boolean }) => {
+    if (logoUrl) {
+      return (
+        <img
+          src={logoUrl}
+          alt={`${displayName} logo`}
+          draggable={false}
+          className={
+            mobile
+              ? "h-8 w-auto max-w-[180px] object-contain"
+              : "h-10 w-auto max-w-[200px] object-contain sm:h-12 sm:max-w-[260px]"
+          }
+        />
+      );
+    }
+
+    return (
+      <>
+        <span
+          className={`flex shrink-0 items-center justify-center rounded-lg bg-[#25251F] text-[#E8E3D7] ${
+            mobile ? "h-8 w-8" : "h-10 w-10"
+          }`}
+        >
+          <span className="font-bold">
+            {displayName.charAt(0).toUpperCase()}
+          </span>
+        </span>
+
+        <span
+          className={`truncate font-bold tracking-tight text-[#25251F] ${
+            mobile ? "text-base" : "text-lg sm:text-xl"
+          }`}
+        >
+          {displayName}
+        </span>
+      </>
+    );
+  };
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className={headerClassName}>
+      <div className="flex h-20 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex items-center gap-2"
-          onClick={() => setIsOpen(false)}
+          aria-label={`${displayName} home`}
+          className="flex min-w-0 shrink-0 items-center gap-2.5"
         >
-          {logoUrl ? (
-            <img
-              src={logoUrl}
-              alt={siteName}
-              className="h-9 w-auto max-w-40 object-contain"
-            />
-          ) : (
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <span className="text-sm font-bold">
-                {siteName.charAt(0).toUpperCase()}
-              </span>
-            </div>
-          )}
-
-          <span className="text-lg font-bold tracking-tight">{siteName}</span>
+          <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-8 md:flex">
-          {PUBLIC_NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`text-sm font-medium transition-colors hover:text-primary ${
-                isActive(link.href) ? "text-primary" : "text-muted-foreground"
-              }`}
-            >
-              {link.name}
-            </Link>
-          ))}
-        </nav>
+        <div className="hidden shrink-0 items-center gap-8 lg:flex">
+          <nav className="hidden items-center gap-1 lg:flex">
+            {PUBLIC_NAV_LINKS.map((link) => {
+              const active = isActive(link.href);
 
-        <div className="hidden items-center gap-3 md:flex">
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "location" : undefined}
+                  className={navLinkClassName(active)}
+                >
+                  {link.name}
+                </Link>
+              );
+            })}
+          </nav>
+
           <Link
             href="/track"
-            className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+            className="inline-flex h-10 items-center justify-center rounded-md bg-[#E8E3D7] px-4 py-2 text-sm font-bold text-[#25251F] transition-colors hover:bg-[#DCD5C6]"
           >
-            <Search className="h-4 w-4" />
-            Track Registration
+            <Search className="mr-2 h-4 w-4" />
+            Check My Status
           </Link>
 
           {!isPending && isAuthenticated && (
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              className="border-[#817968] bg-[#E8E3D7] font-semibold text-[#25251F] hover:bg-[#DCD5C6]"
               onClick={handleSignOut}
               disabled={isSigningOut}
-              className="inline-flex h-10 items-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="mr-2 h-4 w-4" />
               {isSigningOut ? "Logging out..." : "Logout"}
-            </button>
+            </Button>
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsOpen((current) => !current)}
-          aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
-          aria-expanded={isOpen}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md border md:hidden"
-        >
-          {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
-      </div>
-
-      {isOpen && (
-        <div className="border-t bg-background md:hidden">
-          <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
-            {PUBLIC_NAV_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setIsOpen(false)}
-                className={`rounded-md px-3 py-3 text-sm font-medium transition-colors ${
-                  isActive(link.href)
-                    ? "bg-primary/10 text-primary"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                }`}
-              >
-                {link.name}
-              </Link>
-            ))}
-
-            <Link
-              href="/track"
-              onClick={() => setIsOpen(false)}
-              className="mt-3 inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground"
+        <div className="flex items-center gap-2 lg:hidden">
+          <Sheet>
+            <SheetTrigger
+              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#817968] bg-[#E8E3D7]/80 transition-colors hover:bg-[#DCD5C6]"
+              aria-label="Open navigation menu"
             >
-              <Search className="h-4 w-4" />
-              Track Registration
-            </Link>
+              <Menu className="size-5 text-[#25251F]" />
+            </SheetTrigger>
 
-            {!isPending && isAuthenticated && (
-              <button
-                type="button"
-                onClick={handleSignOut}
-                disabled={isSigningOut}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-md border px-5 text-sm font-medium transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <LogOut className="h-4 w-4" />
-                {isSigningOut ? "Logging out..." : "Logout"}
-              </button>
-            )}
-          </nav>
+            <SheetContent
+              side="right"
+              className="flex w-[300px] flex-col border-l border-[#C8C0B0] bg-[#F5F2EB] sm:w-[360px]"
+            >
+              <SheetHeader className="text-left">
+                <SheetTitle className="flex items-center gap-2 text-[#25251F]">
+                  <Logo mobile />
+                </SheetTitle>
+              </SheetHeader>
+
+              <Separator className="my-2 bg-[#C8C0B0]" />
+
+              <nav className="flex flex-1 flex-col gap-1 px-2">
+                <p className="mb-2 px-3 text-xs font-bold uppercase tracking-wider text-[#706B60]">
+                  Navigation
+                </p>
+
+                {PUBLIC_NAV_LINKS.map((link) => {
+                  const active = isActive(link.href);
+
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex h-11 items-center justify-between rounded-md px-3 text-sm font-semibold transition-colors ${
+                        active
+                          ? "bg-[#DCD5C6] text-[#25251F]"
+                          : "text-[#25251F] hover:bg-[#DCD5C6]/70"
+                      }`}
+                    >
+                      {link.name}
+                      <ChevronRight className="h-4 w-4 opacity-50" />
+                    </Link>
+                  );
+                })}
+
+                <Separator className="my-3 bg-[#C8C0B0]" />
+
+                <Link
+                  href="/track"
+                  className="inline-flex h-11 items-center justify-start rounded-md bg-[#25251F] px-4 text-sm font-bold text-[#E8E3D7] transition-colors hover:bg-[#3A3932]"
+                >
+                  <Search className="mr-2 h-4 w-4" />
+                  Check My Status
+                </Link>
+              </nav>
+
+              {!isPending && isAuthenticated && (
+                <>
+                  <Separator className="bg-[#C8C0B0]" />
+
+                  <Button
+                    variant="outline"
+                    className="h-11 w-full justify-start border-[#C8C0B0] bg-[#E8E3D7] font-semibold text-[#25251F] hover:bg-[#DCD5C6]"
+                    onClick={handleSignOut}
+                    disabled={isSigningOut}
+                  >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    {isSigningOut ? "Logging out..." : "Logout"}
+                  </Button>
+                </>
+              )}
+
+              <p className="pt-3 text-center text-xs font-medium text-[#706B60]">
+                {displayName}
+              </p>
+            </SheetContent>
+          </Sheet>
         </div>
-      )}
+      </div>
     </header>
   );
 }

@@ -147,7 +147,7 @@ export async function getAdminProgress(): Promise<AdminProgressDTO> {
         title: instruction.title,
         description: instruction.description,
         details: instruction.details,
-        status: instruction.status,
+        status: instruction.status ?? "PENDING",
         position: instruction.position,
         issuedAt: instruction.issuedAt.toISOString(),
         settledAt: instruction.settledAt?.toISOString() ?? null,

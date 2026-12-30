@@ -30,17 +30,38 @@ export const siteConfigurationSchema = z.object({
     .max(100, "Site name cannot exceed 100 characters."),
 
   supportEmail: optionalEmail,
-
   supportPhone: optionalText(30),
-
   siteDescription: optionalText(500),
 
   siteLogoFileAssetId: optionalFileAssetId,
+  siteLogoDarkBackgroundFileAssetId: optionalFileAssetId,
+
+  heroEnabled: z.boolean().default(true),
+
+  heroEyebrow: optionalText(100),
+  heroTitle: optionalText(200),
+  heroDescription: optionalText(500),
+
+  heroDesktopImageFileAssetId: optionalFileAssetId,
+  heroMobileImageFileAssetId: optionalFileAssetId,
+
+  heroPrimaryButtonText: optionalText(50),
+  heroPrimaryButtonLink: optionalText(500),
+
+  heroSecondaryButtonText: optionalText(50),
+  heroSecondaryButtonLink: optionalText(500),
+
+  heroOverlayOpacity: z
+    .number()
+    .int()
+    .min(0, "Overlay opacity cannot be below 0.")
+    .max(100, "Overlay opacity cannot exceed 100.")
+    .default(45),
+
+  heroTextAlignment: z.enum(["LEFT", "CENTER", "RIGHT"]).default("LEFT"),
 
   socialTitle: optionalText(200),
-
   socialDescription: optionalText(500),
-
   twitterHandle: optionalText(50),
 
   twitterCard: z
@@ -48,7 +69,6 @@ export const siteConfigurationSchema = z.object({
     .default("summary_large_image"),
 
   seoTitle: optionalText(200),
-
   seoDescription: optionalText(500),
 
   locale: z

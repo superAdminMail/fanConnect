@@ -2,11 +2,13 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Hash, Loader2, Search } from "lucide-react";
+import { ArrowRight, Hash, Loader2, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { lookupFanReferenceAction } from "@/src/actions/fan/fan-reference-lookup";
 import type { FanReferenceLookupState } from "@/src/lib/types/actions";
 import { routes } from "@/src/routes";
+
+const FAN_REFERENCE_STORAGE_KEY = "fan-connect-reference";
 
 const initialFanReferenceLookupState: FanReferenceLookupState = {
   status: "idle",
@@ -22,6 +24,16 @@ export default function ReferenceLookupForm() {
   );
 
   const [referenceCode, setReferenceCode] = useState("");
+  const [hasSavedReference, setHasSavedReference] = useState(false);
+
+  useEffect(() => {
+    const savedReference = localStorage.getItem(FAN_REFERENCE_STORAGE_KEY);
+
+    if (savedReference) {
+      setReferenceCode(savedReference);
+      setHasSavedReference(true);
+    }
+  }, []);
 
   useEffect(() => {
     if (state.status === "error") {
@@ -29,36 +41,62 @@ export default function ReferenceLookupForm() {
     }
 
     if (state.status === "success" && state.referenceCode) {
-      router.push(routes.registration.track(state.referenceCode));
+      const normalizedReference = state.referenceCode.trim().toUpperCase();
+
+      localStorage.setItem(FAN_REFERENCE_STORAGE_KEY, normalizedReference);
+
+      setReferenceCode(normalizedReference);
+      setHasSavedReference(true);
+
+      router.push(routes.registration.track(normalizedReference));
     }
   }, [state, router]);
 
+  const handleClearSavedReference = () => {
+    localStorage.removeItem(FAN_REFERENCE_STORAGE_KEY);
+    setReferenceCode("");
+    setHasSavedReference(false);
+  };
+
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-      <div className="flex size-11 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+    <div className="public-card rounded-2xl p-6 shadow-sm sm:p-8">
+      <div className="flex size-11 items-center justify-center rounded-xl bg-[#E8E3D7] text-[#1D2D50]">
         <Search className="size-5" />
       </div>
 
-      <h2 className="mt-5 text-lg font-bold text-[#171827]">
+      <h2 className="public-heading mt-5 text-lg font-bold">
         Already registered?
       </h2>
 
-      <p className="mt-2 text-sm leading-6 text-gray-500">
+      <p className="public-description mt-2 text-sm leading-6">
         Enter your fan reference number to view your registration and track its
         progress.
       </p>
 
       <form action={formAction} className="mt-6 space-y-4">
         <div className="space-y-2">
-          <label
-            htmlFor="referenceCode"
-            className="text-sm font-medium text-gray-700"
-          >
-            Reference number
-          </label>
+          <div className="flex items-center justify-between gap-3">
+            <label
+              htmlFor="referenceCode"
+              className="block text-sm font-semibold text-[#25251F]"
+            >
+              Reference number
+            </label>
+
+            {hasSavedReference && (
+              <button
+                type="button"
+                onClick={handleClearSavedReference}
+                className="flex items-center gap-1 text-xs font-medium text-[#706B60] transition hover:text-[#1D2D50]"
+              >
+                <Trash2 className="size-3.5" />
+                Clear saved reference
+              </button>
+            )}
+          </div>
 
           <div className="relative">
-            <Hash className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-gray-400" />
+            <Hash className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#817968]" />
 
             <input
               id="referenceCode"
@@ -71,7 +109,7 @@ export default function ReferenceLookupForm() {
               placeholder="e.g. FAN-2026-ABC123"
               autoComplete="off"
               required
-              className="h-12 w-full rounded-lg border border-gray-200 bg-white pl-10 pr-3 text-sm uppercase outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10"
+              className="h-12 w-full rounded-lg border border-[#C8C0B0] bg-white pl-10 pr-3 text-sm uppercase text-[#25251F] outline-none transition placeholder:normal-case placeholder:text-[#817968] focus:border-[#1D2D50] focus:ring-4 focus:ring-[#1D2D50]/10"
             />
           </div>
         </div>
@@ -79,7 +117,7 @@ export default function ReferenceLookupForm() {
         <button
           type="submit"
           disabled={isPending || !referenceCode.trim()}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#171827] px-4 text-sm font-semibold text-white transition hover:bg-[#292a3d] disabled:cursor-not-allowed disabled:opacity-60"
+          className="public-button flex h-12 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-[#1D2D50]/15 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isPending ? (
             <>
