@@ -3,7 +3,11 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
-import type { AdminDeliveryDTO } from "@/src/lib/types/dto/admin-fulfilment.dto";
+import type {
+  AdminDeliveryDTO,
+  AdminDeliveryStatus,
+} from "@/src/lib/types/dto/admin-fulfilment.dto";
+
 import {
   updatePrizeDeliveryAction,
   addPrizeDeliveryUpdateAction,
@@ -18,7 +22,12 @@ const deliveryStatuses = [
   { value: "OUT_FOR_DELIVERY", label: "Out for delivery" },
   { value: "DELIVERED", label: "Delivered" },
   { value: "DELIVERY_FAILED", label: "Delivery failed" },
-] as const;
+  { value: "RETURNED", label: "Returned" },
+  { value: "CANCELLED", label: "Cancelled" },
+] as const satisfies readonly {
+  value: AdminDeliveryStatus;
+  label: string;
+}[];
 
 type DeliveryManagementProps = {
   delivery: AdminDeliveryDTO | null;
@@ -88,9 +97,10 @@ export function DeliveryManagement({ delivery }: DeliveryManagementProps) {
     delivery?.deliveryNotes ?? "",
   );
 
-  const [status, setStatus] = useState<
-    (typeof deliveryStatuses)[number]["value"]
-  >(delivery?.status ?? "PENDING");
+  const [status, setStatus] = useState<AdminDeliveryStatus>(
+    delivery?.status ?? "PENDING",
+  );
+
   const [description, setDescription] = useState("");
   const [location, setLocation] = useState("");
 
@@ -336,10 +346,7 @@ export function DeliveryManagement({ delivery }: DeliveryManagementProps) {
               id={`delivery-status-${delivery.id}`}
               value={status}
               onChange={(event) =>
-                setStatus(
-                  event.target
-                    .value as (typeof deliveryStatuses)[number]["value"],
-                )
+                setStatus(event.target.value as AdminDeliveryStatus)
               }
               className="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
             >
