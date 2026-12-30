@@ -6,30 +6,34 @@ export default async function TrackPage() {
   const siteConfig = await getPublicSiteConfigurations();
 
   return (
-    <main className="public-theme public-page flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
-      <section className="w-full max-w-xl space-y-8">
-        <div className="space-y-3 text-center">
-          <h1 className="public-heading text-3xl font-bold tracking-tight sm:text-4xl">
+    <main className="public-theme public-page flex flex-1 items-center justify-center px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <section className="mx-auto w-full max-w-xl space-y-7 sm:space-y-9">
+        <div className="space-y-3 text-center sm:space-y-4">
+          <h1 className="public-heading text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
             Track your registration
           </h1>
 
-          <p className="public-description mx-auto max-w-md text-sm leading-6 sm:text-base">
+          <p className="public-description mx-auto max-w-md text-sm leading-6 sm:text-base sm:leading-7">
             Already registered for a campaign? Enter your reference number below
             to check your registration status, progress, and updates.
           </p>
         </div>
 
-        <ReferenceLookupForm />
+        <div className="rounded-2xl border border-[#C8C0B0] bg-white p-4 shadow-sm sm:p-6 md:p-8">
+          <ReferenceLookupForm />
+        </div>
 
-        <GetInTouchSection
-          supportEmail={siteConfig.supportEmail}
-          supportPhone={siteConfig.supportPhone}
-        />
+        <div className="space-y-5 text-center">
+          <GetInTouchSection
+            supportEmail={siteConfig.supportEmail}
+            supportPhone={siteConfig.supportPhone}
+          />
 
-        <p className="public-description text-center text-sm">
-          Haven&apos;t registered yet? Open a campaign registration link shared
-          with you to get started.
-        </p>
+          <p className="public-description mx-auto max-w-md text-xs leading-6 sm:text-sm">
+            Haven&apos;t registered yet? Open a campaign registration link
+            shared with you to get started.
+          </p>
+        </div>
       </section>
     </main>
   );

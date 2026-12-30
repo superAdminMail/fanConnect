@@ -59,12 +59,12 @@ export default function ReferenceLookupForm() {
   };
 
   return (
-    <div className="public-card rounded-2xl p-6 shadow-sm sm:p-8">
-      <div className="flex size-11 items-center justify-center rounded-xl bg-[#E8E3D7] text-[#1D2D50]">
+    <div className="w-full">
+      <div className="flex size-10 items-center justify-center rounded-xl bg-[#E8E3D7] text-[#1D2D50] sm:size-11">
         <Search className="size-5" />
       </div>
 
-      <h2 className="public-heading mt-5 text-lg font-bold">
+      <h2 className="public-heading mt-4 text-base font-bold sm:mt-5 sm:text-lg">
         Already registered?
       </h2>
 
@@ -73,12 +73,12 @@ export default function ReferenceLookupForm() {
         progress.
       </p>
 
-      <form action={formAction} className="mt-6 space-y-4">
+      <form action={formAction} className="mt-5 space-y-4 sm:mt-6 sm:space-y-5">
         <div className="space-y-2">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <label
               htmlFor="referenceCode"
-              className="block text-sm font-semibold text-[#25251F]"
+              className="text-sm font-semibold text-[#25251F]"
             >
               Reference number
             </label>
@@ -87,16 +87,16 @@ export default function ReferenceLookupForm() {
               <button
                 type="button"
                 onClick={handleClearSavedReference}
-                className="flex items-center gap-1 text-xs font-medium text-[#706B60] transition hover:text-[#1D2D50]"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#706B60] transition hover:text-[#1D2D50]"
               >
-                <Trash2 className="size-3.5" />
+                <Trash2 className="size-3.5 shrink-0" />
                 Clear saved reference
               </button>
             )}
           </div>
 
           <div className="relative">
-            <Hash className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#817968]" />
+            <Hash className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#817968]" />
 
             <input
               id="referenceCode"
@@ -109,7 +109,7 @@ export default function ReferenceLookupForm() {
               placeholder="e.g. FAN-2026-ABC123"
               autoComplete="off"
               required
-              className="h-12 w-full rounded-lg border border-[#C8C0B0] bg-white pl-10 pr-3 text-sm uppercase text-[#25251F] outline-none transition placeholder:normal-case placeholder:text-[#817968] focus:border-[#1D2D50] focus:ring-4 focus:ring-[#1D2D50]/10"
+              className="h-12 w-full min-w-0 rounded-lg border border-[#C8C0B0] bg-white pl-10 pr-3 text-sm uppercase text-[#25251F] outline-none transition placeholder:normal-case placeholder:text-[#817968] focus:border-[#1D2D50] focus:ring-4 focus:ring-[#1D2D50]/10 sm:h-[52px]"
             />
           </div>
         </div>
@@ -117,7 +117,7 @@ export default function ReferenceLookupForm() {
         <button
           type="submit"
           disabled={isPending || !referenceCode.trim()}
-          className="public-button flex h-12 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-[#1D2D50]/15 disabled:cursor-not-allowed disabled:opacity-50"
+          className="public-button flex h-12 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-[#1D2D50]/15 disabled:cursor-not-allowed disabled:opacity-50 sm:h-[52px]"
         >
           {isPending ? (
             <>
