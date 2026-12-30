@@ -108,7 +108,7 @@ export default function Navbar({
           className={
             mobile
               ? "h-8 w-auto max-w-[180px] object-contain"
-              : "h-10 w-auto max-w-[200px] object-contain sm:h-12 sm:max-w-[260px]"
+              : "h-10 w-auto max-w-[200px] object-contain sm:h-9 sm:max-w-[220px]"
           }
         />
       );
