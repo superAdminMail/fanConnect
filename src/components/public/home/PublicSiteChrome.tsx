@@ -37,7 +37,12 @@ export default function PublicSiteChrome({
 
   return (
     <div className="relative isolate flex min-h-screen flex-col">
-      <Navbar siteName={siteName} logoUrl={selectedLogoUrl} transparent />
+      <Navbar
+        siteName={siteName}
+        logoUrl={selectedLogoUrl}
+        darkBackgroundLogoUrl={darkBackgroundLogoUrl}
+        transparent
+      />
 
       <div className="flex flex-1 flex-col">{children}</div>
 

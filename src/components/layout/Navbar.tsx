@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { Menu, Search, LogOut, ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { PUBLIC_NAV_LINKS } from "../constants/navigation";
 import { signOut, useSession } from "@/src/lib/auth-client";
@@ -17,17 +18,18 @@ import {
   SheetTrigger,
 } from "../ui/sheet";
 import { Separator } from "../ui/separator";
-import { useEffect, useState } from "react";
 
 type NavbarProps = {
   siteName?: string;
   logoUrl?: string | null;
+  darkBackgroundLogoUrl?: string | null;
   transparent?: boolean;
 };
 
 export default function Navbar({
   siteName = "",
   logoUrl,
+  darkBackgroundLogoUrl,
   transparent = true,
 }: NavbarProps) {
   const pathname = usePathname();
@@ -95,10 +97,12 @@ export default function Navbar({
     }`;
 
   const Logo = ({ mobile = false }: { mobile?: boolean }) => {
-    if (logoUrl) {
+    const selectedLogoUrl = mobile ? darkBackgroundLogoUrl || logoUrl : logoUrl;
+
+    if (selectedLogoUrl) {
       return (
         <img
-          src={logoUrl}
+          src={selectedLogoUrl}
           alt={`${displayName} logo`}
           draggable={false}
           className={
