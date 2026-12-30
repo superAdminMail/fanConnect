@@ -270,7 +270,7 @@ export default function RegistrationForm({
                 className={inputClassName}
               />
 
-              <p className="public-muted-secondary mt-2 text-xs leading-5">
+              <p className="public-muted-secondary hidden mt-2 text-xs leading-5">
                 Provide at least an email address or phone number. Include your
                 country call code if entering a phone number.
               </p>
@@ -283,8 +283,7 @@ export default function RegistrationForm({
                 </h3>
 
                 <p className="public-description mb-5 text-sm leading-6">
-                  Provide your delivery address so your prize can reach you if
-                  you are selected.
+                  Provide your delivery address so your prize can reach you.
                 </p>
 
                 <div className="space-y-5">
@@ -356,7 +355,7 @@ export default function RegistrationForm({
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div>
                       <label htmlFor="postalCode" className={labelClassName}>
-                        Zip code
+                        Postal/Zip code
                       </label>
 
                       <input
